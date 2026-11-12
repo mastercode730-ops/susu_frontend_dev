@@ -3,7 +3,7 @@
     "rewrites": [
         {
             "source": "/api/:path*",
-            "destination": "https://marketai.solutions/sapi/api/:path*"
+            "destination": "https://marketai.solutions/susu-dev-api/api/:path*"
         },
         {
             "source": "/app/:path*",

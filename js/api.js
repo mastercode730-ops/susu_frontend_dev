@@ -3,8 +3,8 @@
 // ══════════════════════════════════════════════════════════════
 
 // Backend API Base URL
-// Deployed Hostinger VPS API: https://marketai.solutions/sapi
-const DEFAULT_API_BASE = 'https://marketai.solutions/sapi';
+// Deployed Hostinger VPS DEV API (susu_dev_backend): https://marketai.solutions/susu-dev-api
+const DEFAULT_API_BASE = 'https://marketai.solutions/susu-dev-api';
 
 // When running locally via local-dev-server.js on localhost:5500, use relative '' to let it proxy
 const isLocalProxy = typeof window !== 'undefined' && 
