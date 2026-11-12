@@ -172,6 +172,12 @@ function renderShell(active) {
           ${item('yantri', '/pages/yantri.html', 'fas fa-sort-numeric-up', 'Yantri')}
           ${item('absent-customers', '/pages/absent-customers.html', 'fas fa-user-times', 'Absent Report')}
           ${item('change-password', '/pages/change-password.html', 'fas fa-user-lock', 'Change Password')}
+          <li class="nav-item ${active === 'my-subscription' ? 'active' : ''}" id="nav-my-subscription" style="display:none;">
+            <a href="/pages/my-subscription.html">
+              <i class="fas fa-crown fa fa-star"></i>
+              <p>My Subscription</p>
+            </a>
+          </li>
           <li class="nav-item" id="nav-admin" style="display:none;">
             <a href="/pages/admin/dashboard.html">
               <i class="fas fa-cog" style="color:#eab308;"></i>
@@ -241,6 +247,7 @@ function _applyUserPermissions(u, active) {
     _hide('nav-admin');
     _hide('nav-staff-balance');
     _hide('nav-assign-clients');
+    _hide('nav-my-subscription');
 
     // Protect unauthorized direct URL visits
     const pageAccessMap = {
@@ -259,7 +266,7 @@ function _applyUserPermissions(u, active) {
       'absent-customers': u.AbsentReport,
       'change-password': u.ChangePassword
     };
-    const adminOnlyPages = ['access', 'assign-clients'];
+    const adminOnlyPages = ['access', 'assign-clients', 'my-subscription'];
     if (adminOnlyPages.includes(active)) {
       window.location.href = '/pages/home.html';
       return false;
@@ -272,7 +279,35 @@ function _applyUserPermissions(u, active) {
     const adminItem = document.getElementById('nav-admin');
     if (adminItem) adminItem.style.display = 'block';
   }
+  if (!u.SubUID && u.Subscription) {
+    const subItem = document.getElementById('nav-my-subscription');
+    if (subItem) subItem.style.display = 'block';
+    _renderExpiryBanner(u.Subscription);
+  }
   return true;
+}
+
+// Warn subscribed Admins during the last 7 days of their plan.
+function _renderExpiryBanner(sub) {
+  if (!sub || sub.daysLeft === undefined || sub.daysLeft > 7 || sub.daysLeft < 0) return;
+  if (document.getElementById('susu9-expiry-banner')) return;
+  try { if (sessionStorage.getItem('susu9_expiry_dismissed') === String(sub.endDate)) return; } catch (e) {}
+  const content = document.querySelector('.main-panel > .content');
+  if (!content) return;
+  const when = sub.daysLeft === 0 ? 'aaj' : sub.daysLeft === 1 ? 'kal' : sub.daysLeft + ' din mein';
+  const bar = document.createElement('div');
+  bar.id = 'susu9-expiry-banner';
+  bar.style.cssText = 'display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;border-radius:10px;' +
+    'background:#fff4e5;border:1px solid #fd7e14;color:#8a4500;font-weight:600;font-size:.88rem;';
+  bar.innerHTML = '<span style="flex:1;min-width:200px;">&#9888; Aapka subscription <b>' + when + '</b> expire ho raha hai. ' +
+    'Bina rukawat ke kaam chalu rakhne ke liye renew karein.</span>' +
+    '<a href="/pages/my-subscription.html" class="btn btn-warning btn-sm" style="font-weight:700;">Renew</a>' +
+    '<button type="button" aria-label="Dismiss" style="background:none;border:none;font-size:1.2rem;color:#8a4500;cursor:pointer;">&times;</button>';
+  bar.querySelector('button').onclick = () => {
+    bar.remove();
+    try { sessionStorage.setItem('susu9_expiry_dismissed', String(sub.endDate)); } catch (e) {}
+  };
+  content.insertBefore(bar, content.firstChild);
 }
 
 // ── initPage — inject shell first, instantly apply cached permissions, then verify with server ──

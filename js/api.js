@@ -49,6 +49,10 @@ const API = {
     if (res.status === 401) {
       localStorage.removeItem('susu9_token');
       localStorage.removeItem('susu9_user');
+      // Subscription expired / account blocked → explain on the login page.
+      if (data && data.code) {
+        try { localStorage.setItem('susu9_login_msg', JSON.stringify({ code: data.code, message: data.message })); } catch (e) {}
+      }
       window.location.href = '/login.html';
       return null;
     }

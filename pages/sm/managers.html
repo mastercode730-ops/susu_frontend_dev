@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Super Managers - Susu9</title>
+<script src="/js/theme-preload.js"></script>
+<link rel="stylesheet" href="/css/main.css">
+<style>
+.main-panel>.content{margin-top:50px!important;padding-top:24px!important;}
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{background:LightGray;padding:8px 10px;text-align:left;font-size:.8rem;white-space:nowrap;}
+.tbl td{padding:9px 10px;border-bottom:1px solid #eee;font-size:.86rem;vertical-align:middle;}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:end;}
+.fgrid label,.lbl{font-size:.75rem;font-weight:800;color:var(--text);margin-bottom:3px;display:block;}
+@media (max-width:768px){ .fgrid{grid-template-columns:1fr;} .hide-sm{display:none;} }
+</style>
+</head>
+<body>
+
+<div class="content">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Add Super Manager</div></div>
+        <div class="card-body">
+          <div class="fgrid">
+            <div><label>Name</label><input id="nName" class="form-control" maxlength="100"></div>
+            <div><label>Mobile (login)</label><input id="nMobile" class="form-control" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'')"></div>
+            <div><label>Password (min 6)</label><div style="display:flex;gap:6px;"><input id="nPwd" class="form-control"><button class="btn btn-secondary btn-sm" onclick="document.getElementById('nPwd').value=smGenPassword(10)">Gen</button></div></div>
+          </div>
+          <p style="font-size:.78rem;color:var(--muted);margin-top:8px;">Super Managers ke paas poora control hota hai: payments approve karna, admins banana/block karna, plans aur bank details badalna, aur dusre managers banana.</p>
+          <button class="btn btn-success" style="margin-top:8px;" onclick="create()">Add manager</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">All Super Managers</div></div>
+        <div class="card-body table-responsive" id="list"><div class="loading"><span class="spinner"></span>Loading...</div></div>
+      </div>
+
+      <div class="card" style="max-width:520px;">
+        <div class="card-header"><div class="card-title">Change my password</div></div>
+        <div class="card-body">
+          <label class="lbl">Current password</label><input id="cOld" type="password" class="form-control">
+          <label class="lbl" style="margin-top:8px;">New password (min 6)</label><input id="cNew" type="password" class="form-control">
+          <label class="lbl" style="margin-top:8px;">Confirm new password</label><input id="cConf" type="password" class="form-control">
+          <button class="btn btn-success" style="margin-top:12px;" onclick="changeMine()">Change password</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/nav.js"></script>
+<script src="/js/sm.js"></script>
+<script>
+let me = null;
+let managers = [];
+
+async function load() {
+  const r = await SMAPI.get('/api/sm/managers');
+  const el = document.getElementById('list');
+  if (!r.success) { el.innerHTML = `<div class="empty-state">${smEsc(r.message)}</div>`; return; }
+  managers = r.data || [];
+  el.innerHTML = `<table class="tbl">
+    <thead><tr><th>#</th><th>Name</th><th>Mobile</th><th>Status</th><th class="hide-sm">Created by</th><th class="hide-sm">Last login</th><th>Actions</th></tr></thead>
+    <tbody>${managers.map((m, i) => {
+      const active = m.IsActive === true || m.IsActive === 1;
+      const self = me && m.SMID === me.SMID;
+      return `<tr>
+        <td>${m.SMID}</td>
+        <td><b>${smEsc(m.Name)}</b>${self ? ' <span class="badge badge-info">You</span>' : ''}</td>
+        <td>${smEsc(m.Mobile)}</td>
+        <td><span class="badge ${active ? 'badge-accepted' : 'badge-rejected'}">${active ? 'Active' : 'Inactive'}</span></td>
+        <td class="hide-sm">${smEsc(m.CreatedByName || '—')}</td>
+        <td class="hide-sm">${smDateTime(m.LastLoginOn)}</td>
+        <td style="white-space:nowrap;">
+          ${self ? '' : `<button class="btn ${active ? 'btn-warning' : 'btn-primary'} btn-sm" onclick="toggle(${i})">${active ? 'Deactivate' : 'Activate'}</button>`}
+          <button class="btn btn-secondary btn-sm" onclick="resetPwd(${i})">Reset password</button>
+        </td></tr>`;
+    }).join('')}</tbody></table>`;
+}
+
+async function create() {
+  const body = {
+    name: document.getElementById('nName').value.trim(),
+    mobile: document.getElementById('nMobile').value.trim(),
+    password: document.getElementById('nPwd').value,
+  };
+  const r = await SMAPI.post('/api/sm/managers', body);
+  if (!r.success) return smToast(r.message, true);
+  smToast('Super Manager added');
+  ['nName', 'nMobile', 'nPwd'].forEach(id => document.getElementById(id).value = '');
+  load();
+}
+
+async function toggle(i) {
+  const m = managers[i];
+  const active = m.IsActive === true || m.IsActive === 1;
+  if (!confirm(`${active ? 'Deactivate' : 'Activate'} ${m.Name}?`)) return;
+  const r = await SMAPI.put('/api/sm/managers/' + m.SMID, { isActive: !active });
+  if (!r.success) return smToast(r.message, true);
+  load();
+}
+
+async function resetPwd(i) {
+  const m = managers[i];
+  const pwd = prompt(`New password for ${m.Name} (min 6 characters):`, smGenPassword(10));
+  if (!pwd) return;
+  const r = await SMAPI.put('/api/sm/managers/' + m.SMID, { password: pwd });
+  if (!r.success) return smToast(r.message, true);
+  smToast('Password updated');
+}
+
+async function changeMine() {
+  const oldPassword = document.getElementById('cOld').value;
+  const newPassword = document.getElementById('cNew').value;
+  if (newPassword !== document.getElementById('cConf').value) return smToast('New passwords match nahi kar rahe', true);
+  const r = await SMAPI.post('/api/sm/change-password', { oldPassword, newPassword });
+  if (!r.success) return smToast(r.message, true);
+  smToast('Password changed');
+  ['cOld', 'cNew', 'cConf'].forEach(id => document.getElementById(id).value = '');
+}
+
+(async () => { me = await initSmPage('managers'); if (me) load(); })();
+</script>
+</body>
+</html>

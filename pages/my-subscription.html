@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Subscription - Susu9</title>
+<script src="/js/theme-preload.js"></script>
+<link rel="stylesheet" href="/css/main.css">
+<style>
+.main-panel>.content{margin-top:50px!important;padding-top:24px!important;}
+.sub-hero{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;}
+.sub-hero .plan{font-size:1.5rem;font-weight:800;color:var(--text);}
+.sub-hero .state{display:inline-block;padding:4px 12px;border-radius:20px;font-weight:700;font-size:.78rem;margin-left:8px;vertical-align:middle;}
+.st-active{background:rgba(25,135,84,.12);color:#0d5c32;}
+.st-expired,.st-blocked{background:rgba(220,53,69,.12);color:#8b1a24;}
+.st-soon{background:rgba(253,126,20,.14);color:#8a4500;}
+.days{font-size:2.4rem;font-weight:800;line-height:1;color:var(--primary);text-align:center;}
+.days small{display:block;font-size:.75rem;color:var(--muted);font-weight:600;margin-top:4px;}
+.meta-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:18px;}
+.meta{background:#f8f9fa;border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+.meta .k{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:700;}
+.meta .v{font-size:1.05rem;font-weight:800;color:var(--text);margin-top:2px;}
+.bar{height:6px;background:#e9ecef;border-radius:4px;margin-top:8px;overflow:hidden;}
+.bar>span{display:block;height:100%;background:var(--primary);}
+.history td,.history th{padding:8px 10px;font-size:.85rem;text-align:left;border-bottom:1px solid #eee;}
+.history th{background:LightGray;}
+</style>
+</head>
+<body>
+
+<div class="content">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header"><div class="card-title">My Subscription</div></div>
+        <div class="card-body" id="subBody"><div class="loading"><span class="spinner"></span>Loading...</div></div>
+      </div>
+      <div class="card" id="histCard" style="display:none;">
+        <div class="card-header"><div class="card-title">Payment &amp; renewal history</div></div>
+        <div class="card-body table-responsive"><table class="history" style="width:100%;" id="histTable"></table></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/nav.js"></script>
+<script>
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtD = (d) => d ? new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '-';
+const inr = (n) => n == null ? '-' : '₹' + Number(n).toLocaleString('en-IN');
+
+function usage(label, used, max) {
+  const pct = max ? Math.min(100, Math.round((used / max) * 100)) : 0;
+  return `<div class="meta"><div class="k">${label}</div>
+    <div class="v">${used}${max == null ? ' <span style="font-size:.75rem;color:var(--muted);">/ unlimited</span>' : ' / ' + max}</div>
+    ${max == null ? '' : `<div class="bar"><span style="width:${pct}%;${pct >= 100 ? 'background:#dc3545;' : ''}"></span></div>`}</div>`;
+}
+
+async function init() {
+  const u = await initPage('my-subscription');
+  if (!u) return;
+  const r = await API.get('/api/auth/subscription');
+  const body = document.getElementById('subBody');
+  if (!r || !r.success) { body.innerHTML = `<div class="empty-state">${esc(r?.message || 'Load nahi ho paya')}</div>`; return; }
+  const { subscription: s, usage: use, history } = r.data;
+  const renewUrl = '/subscribe.html?renew=1&mobile=' + encodeURIComponent(u.Mobile || '');
+  if (!s) {
+    body.innerHTML = `<div class="empty-state">Aapka account subscription plan par nahi hai (legacy account).</div>`;
+    return;
+  }
+  const soon = s.state === 'active' && s.daysLeft <= 7;
+  const stateCls = s.state === 'active' ? (soon ? 'st-soon' : 'st-active') : 'st-' + s.state;
+  const stateTxt = s.state === 'active' ? (soon ? 'Expiring soon' : 'Active') : s.state === 'blocked' ? 'Blocked' : 'Expired';
+  body.innerHTML = `
+    <div class="sub-hero">
+      <div>
+        <div class="plan">${esc(s.planName || 'Plan')}<span class="state ${stateCls}">${stateTxt}</span></div>
+        <div style="color:var(--muted);margin-top:4px;">Valid ${fmtD(s.startDate)} &rarr; <b style="color:var(--text);">${fmtD(s.endDate)}</b></div>
+      </div>
+      <div class="days">${Math.max(0, s.daysLeft + 1)}<small>day(s) left</small></div>
+      <a class="btn btn-success" href="${renewUrl}" style="font-weight:700;">Renew / Upgrade plan</a>
+    </div>
+    <div class="meta-grid">
+      ${usage('Sub users', use?.SubUsers ?? 0, s.maxSubUsers)}
+      ${usage('Customers', use?.Customers ?? 0, s.maxCustomers)}
+      <div class="meta"><div class="k">Login mobile</div><div class="v">${esc(u.Mobile || '-')}</div></div>
+    </div>
+    <p style="color:var(--muted);font-size:.82rem;margin-top:16px;">Renew karne par bache hue din jude rehte hain — nayi validity current end date ke baad se shuru hoti hai.</p>`;
+
+  if (history && history.length) {
+    document.getElementById('histCard').style.display = '';
+    document.getElementById('histTable').innerHTML = `
+      <thead><tr><th>Date</th><th>Action</th><th>Plan</th><th>Amount</th><th>Valid till</th></tr></thead>
+      <tbody>${history.map(h => `<tr>
+        <td>${fmtD(h.CreatedOn)}</td><td>${esc(h.Action)}</td><td>${esc(h.PlanName || '-')}</td>
+        <td>${h.Action === 'CREATE' || h.Action === 'RENEW' ? inr(h.Amount) : '-'}</td><td>${h.EndDate ? fmtD(h.EndDate) : '-'}</td></tr>`).join('')}</tbody>`;
+  }
+}
+init();
+</script>
+</body>
+</html>

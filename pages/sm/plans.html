@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plans - Super Manager</title>
+<script src="/js/theme-preload.js"></script>
+<link rel="stylesheet" href="/css/main.css">
+<style>
+.main-panel>.content{margin-top:50px!important;padding-top:24px!important;}
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{background:LightGray;padding:8px 10px;text-align:left;font-size:.8rem;white-space:nowrap;}
+.tbl td{padding:9px 10px;border-bottom:1px solid #eee;font-size:.86rem;vertical-align:middle;}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.fgrid label,.lbl{font-size:.75rem;font-weight:800;color:var(--text);margin-bottom:3px;display:block;}
+.hint{font-size:.75rem;color:var(--muted);}
+@media (max-width:768px){ .fgrid{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+
+<div class="content">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Subscription Plans
+          <button class="btn btn-success btn-sm" style="float:right;" onclick="openForm()">+ New Plan</button></div></div>
+        <div class="card-body">
+          <p class="hint" style="margin-bottom:12px;">Active plans public Subscribe page par dikhte hain. Price/limit badalne se sirf naye ya renew hone wale subscriptions par asar hota hai — existing admins ki limits unke last renewal ke time wali rehti hain.</p>
+          <div class="table-responsive" id="list"><div class="loading"><span class="spinner"></span>Loading...</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="mPlan">
+  <div class="modal-box">
+    <div class="modal-hd"><h3 id="fTitle">Plan</h3><button class="modal-close" onclick="smCloseModal('mPlan')">&times;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="fId">
+      <div class="fgrid">
+        <div><label>Plan name</label><input id="fName" class="form-control" maxlength="100" placeholder="e.g. Monthly"></div>
+        <div><label>Duration (days)</label><input id="fDays" type="number" min="1" class="form-control" placeholder="30"></div>
+        <div><label>Price (₹)</label><input id="fPrice" type="number" min="0" step="0.01" class="form-control"></div>
+        <div><label>Sort order</label><input id="fSort" type="number" class="form-control" value="0"></div>
+        <div><label>Max sub users</label><input id="fSub" type="number" min="0" class="form-control" placeholder="Blank = unlimited"></div>
+        <div><label>Max customers</label><input id="fCust" type="number" min="0" class="form-control" placeholder="Blank = unlimited"></div>
+      </div>
+      <label class="lbl" style="margin-top:8px;">Description</label>
+      <input id="fDesc" class="form-control" maxlength="500" placeholder="Shown on the subscribe page">
+      <label style="margin-top:10px;display:flex;align-items:center;gap:8px;font-weight:700;"><input type="checkbox" id="fActive" checked style="width:16px;height:16px;"> Active (visible to buyers)</label>
+      <button class="btn btn-success" style="margin-top:12px;" onclick="save()">Save plan</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/nav.js"></script>
+<script src="/js/sm.js"></script>
+<script>
+let plans = [];
+
+async function load() {
+  const r = await SMAPI.get('/api/sm/plans');
+  const el = document.getElementById('list');
+  if (!r.success) { el.innerHTML = `<div class="empty-state">${smEsc(r.message)}</div>`; return; }
+  plans = r.data || [];
+  if (!plans.length) { el.innerHTML = '<div class="empty-state">Koi plan nahi hai — "New Plan" se banayein</div>'; return; }
+  el.innerHTML = `<table class="tbl">
+    <thead><tr><th>Plan</th><th>Duration</th><th>Price</th><th>Sub users</th><th>Customers</th><th>Admins on plan</th><th>Status</th><th></th></tr></thead>
+    <tbody>${plans.map((p, i) => `<tr>
+      <td><b>${smEsc(p.PlanName)}</b><div class="hint">${smEsc(p.Description || '')}</div></td>
+      <td>${smDur(p.DurationDays)} <span class="hint">(${p.DurationDays}d)</span></td>
+      <td>${smInr(p.Price)}</td>
+      <td>${p.MaxSubUsers == null ? 'Unlimited' : p.MaxSubUsers}</td>
+      <td>${p.MaxCustomers == null ? 'Unlimited' : p.MaxCustomers}</td>
+      <td>${p.AdminCount}</td>
+      <td><span class="badge ${p.IsActive ? 'badge-accepted' : 'badge-rejected'}">${p.IsActive ? 'Active' : 'Hidden'}</span></td>
+      <td><button class="btn btn-secondary btn-sm" onclick="openForm(${i})">Edit</button></td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+function openForm(i) {
+  const p = i === undefined ? null : plans[i];
+  document.getElementById('fTitle').textContent = p ? 'Edit plan' : 'New plan';
+  document.getElementById('fId').value = p ? p.PlanID : '';
+  document.getElementById('fName').value = p ? p.PlanName : '';
+  document.getElementById('fDays').value = p ? p.DurationDays : 30;
+  document.getElementById('fPrice').value = p ? p.Price : '';
+  document.getElementById('fSort').value = p ? p.SortOrder : plans.length + 1;
+  document.getElementById('fSub').value = p && p.MaxSubUsers != null ? p.MaxSubUsers : '';
+  document.getElementById('fCust').value = p && p.MaxCustomers != null ? p.MaxCustomers : '';
+  document.getElementById('fDesc').value = p ? (p.Description || '') : '';
+  document.getElementById('fActive').checked = p ? !!p.IsActive : true;
+  smOpenModal('mPlan');
+}
+
+async function save() {
+  const id = document.getElementById('fId').value;
+  const body = {
+    planName: document.getElementById('fName').value.trim(),
+    durationDays: document.getElementById('fDays').value,
+    price: document.getElementById('fPrice').value,
+    sortOrder: document.getElementById('fSort').value,
+    maxSubUsers: document.getElementById('fSub').value,
+    maxCustomers: document.getElementById('fCust').value,
+    description: document.getElementById('fDesc').value.trim(),
+    isActive: document.getElementById('fActive').checked,
+  };
+  const r = id ? await SMAPI.put('/api/sm/plans/' + id, body) : await SMAPI.post('/api/sm/plans', body);
+  if (!r.success) return smToast(r.message, true);
+  smToast('Plan saved');
+  smCloseModal('mPlan');
+  load();
+}
+
+(async () => { if (await initSmPage('plans')) load(); })();
+</script>
+</body>
+</html>

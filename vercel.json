@@ -22,6 +22,10 @@
             "destination": "/pages/all-balance-sheet.html"
         },
         {
+            "source": "/subscribe",
+            "destination": "/subscribe.html"
+        },
+        {
             "source": "/",
             "destination": "/login.html"
         }

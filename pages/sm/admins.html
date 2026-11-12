@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admins - Super Manager</title>
+<script src="/js/theme-preload.js"></script>
+<link rel="stylesheet" href="/css/main.css">
+<style>
+.main-panel>.content{margin-top:50px!important;padding-top:24px!important;}
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;}
+.filter-bar .ftab{border:1px solid var(--border);background:#fff;border-radius:20px;padding:6px 14px;font-weight:700;font-size:.82rem;cursor:pointer;}
+.filter-bar .ftab.on{background:var(--primary);border-color:var(--primary);color:#fff;}
+.filter-bar input{flex:1;min-width:180px;}
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{background:LightGray;padding:8px 10px;text-align:left;font-size:.8rem;white-space:nowrap;}
+.tbl td{padding:9px 10px;border-bottom:1px solid #eee;font-size:.86rem;vertical-align:middle;}
+.tbl .acts{white-space:nowrap;}
+.tbl .acts .btn{margin:1px;}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.fgrid label,.lbl{font-size:.75rem;font-weight:800;color:var(--text);margin-bottom:3px;display:block;}
+.creds{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px;font-family:Consolas,monospace;font-size:.95rem;line-height:1.7;white-space:pre-wrap;}
+.hist td,.hist th{padding:6px 8px;font-size:.82rem;border-bottom:1px solid #eee;text-align:left;}
+@media (max-width:768px){ .fgrid{grid-template-columns:1fr;} .hide-sm{display:none;} }
+</style>
+</head>
+<body>
+
+<div class="content">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Subscribed Admins
+          <button class="btn btn-success btn-sm" style="float:right;" onclick="openCreate()">+ New Admin</button></div></div>
+        <div class="card-body">
+          <div class="filter-bar" id="filters">
+            <button class="ftab on" data-f="all">All</button>
+            <button class="ftab" data-f="active">Active</button>
+            <button class="ftab" data-f="expiring">Expiring (7d)</button>
+            <button class="ftab" data-f="expired">Expired</button>
+            <button class="ftab" data-f="blocked">Blocked</button>
+            <input type="text" id="q" class="form-control" placeholder="Search mobile, name or UID">
+          </div>
+          <div class="table-responsive" id="list"><div class="loading"><span class="spinner"></span>Loading...</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create admin -->
+<div class="modal-bg" id="mCreate">
+  <div class="modal-box">
+    <div class="modal-hd"><h3>New Admin (direct)</h3><button class="modal-close" onclick="smCloseModal('mCreate')">&times;</button></div>
+    <div class="modal-body" id="cBody"></div>
+  </div>
+</div>
+
+<!-- Extend -->
+<div class="modal-bg" id="mExtend">
+  <div class="modal-box">
+    <div class="modal-hd"><h3 id="eTitle">Extend</h3><button class="modal-close" onclick="smCloseModal('mExtend')">&times;</button></div>
+    <div class="modal-body">
+      <div class="fgrid">
+        <div><label>Plan</label><select id="ePlan" class="form-control"></select></div>
+        <div><label>Amount received (₹)</label><input id="eAmount" type="number" min="0" class="form-control" placeholder="Default: plan price"></div>
+        <div><label>Custom end date (optional)</label><input id="eEnd" type="date" class="form-control"></div>
+        <div><label>Remarks</label><input id="eRemarks" class="form-control" maxlength="500"></div>
+      </div>
+      <p style="font-size:.8rem;color:var(--muted);margin-top:8px;">Active plan: days current end date ke baad jude jayenge. Expired plan: aaj se shuru hoga. Custom end date dene par wahi lagegi.</p>
+      <button class="btn btn-success" style="margin-top:6px;" onclick="doExtend()">Extend</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reset password -->
+<div class="modal-bg" id="mPwd">
+  <div class="modal-box">
+    <div class="modal-hd"><h3 id="pTitle">Reset password</h3><button class="modal-close" onclick="smCloseModal('mPwd')">&times;</button></div>
+    <div class="modal-body">
+      <label class="lbl">New password</label>
+      <div style="display:flex;gap:6px;"><input id="pNew" class="form-control"><button class="btn btn-secondary btn-sm" onclick="document.getElementById('pNew').value=smGenPassword()">Generate</button></div>
+      <button class="btn btn-success" style="margin-top:12px;" onclick="doResetPwd()">Reset password</button>
+      <div id="pOut" style="margin-top:12px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- History -->
+<div class="modal-bg" id="mHist">
+  <div class="modal-box wide">
+    <div class="modal-hd"><h3 id="hTitle">History</h3><button class="modal-close" onclick="smCloseModal('mHist')">&times;</button></div>
+    <div class="modal-body table-responsive" id="hBody"></div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/nav.js"></script>
+<script src="/js/sm.js"></script>
+<script>
+let filter = new URLSearchParams(location.search).get('filter') || 'all';
+let admins = [];
+let plans = [];
+let target = null;
+let qTimer = null;
+
+function stateOf(a) {
+  if (a.IsBlocked === true || a.IsBlocked === 1) return ['Blocked', 'badge-rejected'];
+  if (a.DaysLeft < 0) return ['Expired', 'badge-rejected'];
+  if (a.DaysLeft <= 7) return ['Expiring', 'badge-pending'];
+  return ['Active', 'badge-accepted'];
+}
+const lim = (used, max) => `${used}${max == null ? '' : ' / ' + max}`;
+const planOptions = (sel) => plans.map(p => `<option value="${p.PlanID}" ${p.PlanID === sel ? 'selected' : ''}>${smEsc(p.PlanName)} — ${smDur(p.DurationDays)} — ${smInr(p.Price)}${p.IsActive ? '' : ' (inactive)'}</option>`).join('');
+
+async function load() {
+  const q = document.getElementById('q').value.trim();
+  const r = await SMAPI.get(`/api/sm/admins?filter=${filter}&q=${encodeURIComponent(q)}`);
+  const el = document.getElementById('list');
+  if (!r.success) { el.innerHTML = `<div class="empty-state">${smEsc(r.message)}</div>`; return; }
+  admins = r.data || [];
+  if (!admins.length) { el.innerHTML = '<div class="empty-state">Koi admin nahi mila</div>'; return; }
+  el.innerHTML = `<table class="tbl">
+    <thead><tr><th>UID</th><th>Admin</th><th>Plan</th><th>Valid till</th><th>Status</th><th class="hide-sm">Sub users</th><th class="hide-sm">Customers</th><th>Actions</th></tr></thead>
+    <tbody>${admins.map((a, i) => {
+      const [st, cls] = stateOf(a);
+      const blocked = a.IsBlocked === true || a.IsBlocked === 1;
+      const left = a.DaysLeft < 0 ? `${-a.DaysLeft} days ago` : a.DaysLeft === 0 ? 'today' : `${a.DaysLeft + 1} days left`;
+      return `<tr>
+        <td><b>${a.UID}</b></td>
+        <td>${smEsc(a.FullName || '-')}<div style="font-size:.78rem;color:var(--muted);">${smEsc(a.Mobile || '-')}</div></td>
+        <td>${smEsc(a.PlanName || '-')}</td>
+        <td>${smDate(a.EndDate)}<div style="font-size:.75rem;color:var(--muted);">${left}</div></td>
+        <td><span class="badge ${cls}">${st}</span></td>
+        <td class="hide-sm">${lim(a.SubUserCount, a.MaxSubUsers)}</td>
+        <td class="hide-sm">${lim(a.CustomerCount, a.MaxCustomers)}</td>
+        <td class="acts">
+          <button class="btn btn-success btn-xs btn-sm" onclick="openExtend(${i})">Extend</button>
+          <button class="btn ${blocked ? 'btn-primary' : 'btn-warning'} btn-xs btn-sm" onclick="toggleBlock(${i})">${blocked ? 'Unblock' : 'Block'}</button>
+          <button class="btn btn-secondary btn-xs btn-sm" onclick="openPwd(${i})">Password</button>
+          <button class="btn btn-light btn-xs btn-sm" onclick="openHistory(${i})">History</button>
+        </td></tr>`;
+    }).join('')}</tbody></table>`;
+}
+
+// ── Create ──
+function openCreate() {
+  document.getElementById('cBody').innerHTML = `
+    <div class="fgrid">
+      <div><label>Full name</label><input id="cName" class="form-control" maxlength="150"></div>
+      <div><label>Mobile (login ID)</label><input id="cMobile" class="form-control" maxlength="10" oninput="this.value=this.value.replace(/\\D/g,'')"></div>
+      <div><label>Password</label><div style="display:flex;gap:6px;"><input id="cPwd" class="form-control" value="${smGenPassword()}"><button class="btn btn-secondary btn-sm" onclick="document.getElementById('cPwd').value=smGenPassword()">Gen</button></div></div>
+      <div><label>Plan</label><select id="cPlan" class="form-control">${planOptions(plans.find(p => p.IsActive)?.PlanID)}</select></div>
+      <div><label>Amount received (₹)</label><input id="cAmount" type="number" min="0" class="form-control" placeholder="Default: plan price"></div>
+      <div><label>Custom end date (optional)</label><input id="cEnd" type="date" class="form-control"></div>
+    </div>
+    <label class="lbl" style="margin-top:8px;">Remarks</label><input id="cRemarks" class="form-control" maxlength="500" placeholder="e.g. Paid cash">
+    <button class="btn btn-success" style="margin-top:12px;" id="btnCreate" onclick="doCreate()">Create Admin</button>`;
+  smOpenModal('mCreate');
+}
+
+async function doCreate(attachExisting) {
+  const body = {
+    fullName: document.getElementById('cName').value.trim(),
+    mobile: document.getElementById('cMobile').value.trim(),
+    password: document.getElementById('cPwd').value.trim(),
+    planId: parseInt(document.getElementById('cPlan').value, 10),
+    amount: document.getElementById('cAmount').value,
+    endDate: document.getElementById('cEnd').value || null,
+    remarks: document.getElementById('cRemarks').value.trim(),
+    attachExisting: !!attachExisting,
+  };
+  if (!/^\d{10}$/.test(body.mobile)) return smToast('Mobile 10 digit ka hona chahiye', true);
+  const r = await SMAPI.post('/api/sm/admins', body);
+  if (!r.success) return smToast(r.message, true);
+  const text = [
+    `Susu9 Admin account ${r.created ? 'created' : 'activated'} ✅`,
+    `Login: ${location.origin}/login.html`,
+    `Mobile: ${r.mobile}`,
+    r.password ? `Password: ${r.password}` : 'Password: (unchanged)',
+    `Plan: ${r.planName}`,
+    `Valid till: ${smDate(r.endDate)}`,
+  ].join('\n');
+  document.getElementById('cBody').innerHTML = `
+    <h4 style="font-weight:800;color:#0d5c32;">&#10004; Done</h4>
+    <div class="creds" id="cCreds">${smEsc(text)}</div>
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button class="btn btn-secondary btn-sm" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('cCreds').textContent).then(()=>smToast('Copied'))">Copy</button>
+      <a class="btn btn-success btn-sm" target="_blank" rel="noopener" href="https://wa.me/91${r.mobile}?text=${encodeURIComponent(text)}">Send on WhatsApp</a>
+    </div>`;
+  load();
+}
+
+// ── Extend ──
+function openExtend(i) {
+  target = admins[i];
+  document.getElementById('eTitle').textContent = `Extend #${target.UID} · ${target.Mobile}`;
+  document.getElementById('ePlan').innerHTML = planOptions(target.fPlanID);
+  ['eAmount', 'eEnd', 'eRemarks'].forEach(id => document.getElementById(id).value = '');
+  smOpenModal('mExtend');
+}
+async function doExtend() {
+  const r = await SMAPI.post(`/api/sm/admins/${target.UID}/extend`, {
+    planId: parseInt(document.getElementById('ePlan').value, 10),
+    amount: document.getElementById('eAmount').value,
+    endDate: document.getElementById('eEnd').value || null,
+    remarks: document.getElementById('eRemarks').value.trim(),
+  });
+  if (!r.success) return smToast(r.message, true);
+  smToast('Valid till ' + smDate(r.endDate));
+  smCloseModal('mExtend');
+  load();
+}
+
+// ── Block ──
+async function toggleBlock(i) {
+  const a = admins[i];
+  const blocked = a.IsBlocked === true || a.IsBlocked === 1;
+  const ok = confirm(blocked
+    ? `Unblock admin ${a.Mobile}? Wo aur unke staff dobara login kar payenge.`
+    : `Block admin ${a.Mobile}? Wo aur unke saare staff turant logout ho jayenge.`);
+  if (!ok) return;
+  const r = await SMAPI.post(`/api/sm/admins/${a.UID}/block`, { blocked: !blocked });
+  if (!r.success) return smToast(r.message, true);
+  smToast(blocked ? 'Unblocked' : 'Blocked');
+  load();
+}
+
+// ── Password ──
+function openPwd(i) {
+  target = admins[i];
+  document.getElementById('pTitle').textContent = `Reset password · ${target.Mobile}`;
+  document.getElementById('pNew').value = smGenPassword();
+  document.getElementById('pOut').innerHTML = '';
+  smOpenModal('mPwd');
+}
+async function doResetPwd() {
+  const pwd = document.getElementById('pNew').value.trim();
+  const r = await SMAPI.post(`/api/sm/admins/${target.UID}/reset-password`, { newPassword: pwd });
+  if (!r.success) return smToast(r.message, true);
+  const text = `Susu9 login\nMobile: ${target.Mobile}\nNew password: ${pwd}`;
+  document.getElementById('pOut').innerHTML = `<div class="creds">${smEsc(text)}</div>
+    <a class="btn btn-success btn-sm" style="margin-top:8px;" target="_blank" rel="noopener" href="https://wa.me/91${target.Mobile}?text=${encodeURIComponent(text)}">Send on WhatsApp</a>`;
+}
+
+// ── History ──
+async function openHistory(i) {
+  const a = admins[i];
+  document.getElementById('hTitle').textContent = `History · #${a.UID} ${a.Mobile}`;
+  document.getElementById('hBody').innerHTML = '<div class="loading"><span class="spinner"></span>Loading...</div>';
+  smOpenModal('mHist');
+  const r = await SMAPI.get(`/api/sm/admins/${a.UID}/history`);
+  const rows = (r && r.data) || [];
+  document.getElementById('hBody').innerHTML = rows.length ? `<table class="hist" style="width:100%;">
+    <thead><tr><th>When</th><th>Action</th><th>Plan</th><th>Amount</th><th>Period</th><th>Request</th><th>By</th><th>Remarks</th></tr></thead>
+    <tbody>${rows.map(h => `<tr><td>${smDateTime(h.CreatedOn)}</td><td>${smEsc(h.Action)}</td><td>${smEsc(h.PlanName || '-')}</td>
+      <td>${h.Amount == null ? '-' : smInr(h.Amount)}</td><td>${h.StartDate ? smDate(h.StartDate) + ' → ' + smDate(h.EndDate) : '-'}</td>
+      <td>${h.fRequestID ? '#' + h.fRequestID : '-'}</td><td>${smEsc(h.ByName || '-')}</td><td>${smEsc(h.Remarks || '')}</td></tr>`).join('')}</tbody></table>`
+    : '<div class="empty-state">No history</div>';
+}
+
+document.getElementById('filters').addEventListener('click', (e) => {
+  const b = e.target.closest('.ftab');
+  if (!b) return;
+  filter = b.dataset.f;
+  document.querySelectorAll('.ftab').forEach(x => x.classList.toggle('on', x === b));
+  load();
+});
+document.getElementById('q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(load, 350); });
+
+(async () => {
+  if (!(await initSmPage('admins'))) return;
+  document.querySelectorAll('.ftab').forEach(x => x.classList.toggle('on', x.dataset.f === filter));
+  const p = await SMAPI.get('/api/sm/plans');
+  plans = (p && p.data) || [];
+  load();
+})();
+</script>
+</body>
+</html>

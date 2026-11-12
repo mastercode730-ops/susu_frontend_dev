@@ -54,6 +54,14 @@
   .modal-title { font-family: 'Rajdhani', sans-serif; font-size: 1.3rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
   .modal-sub { font-size: 0.78rem; color: var(--muted); margin-bottom: 18px; }
   .modal-close { float: right; background: none; border: none; font-size: 1.3rem; color: var(--muted); cursor: pointer; line-height: 1; }
+  .info-msg { display: none; background: rgba(253,126,20,0.08); border: 1px solid #fd7e14; border-radius: 8px; padding: 11px 16px; color: #8a4500; font-size: 0.85rem; margin-bottom: 16px; text-align: center; line-height: 1.45; }
+  .info-msg a, .error-msg a { color: inherit; font-weight: 700; }
+  .subscribe-cta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; padding: 14px 16px; border-radius: 12px; background: linear-gradient(135deg, rgba(18,140,126,0.08), rgba(18,140,126,0.02)); border: 1px dashed var(--green); text-decoration: none; color: var(--text); transition: background 0.2s; }
+  .subscribe-cta:hover { background: rgba(18,140,126,0.12); }
+  .subscribe-cta b { display: block; font-family: 'Rajdhani', sans-serif; font-size: 1.05rem; color: var(--green-dark); letter-spacing: .5px; }
+  .subscribe-cta span { font-size: 0.75rem; color: var(--muted); }
+  .subscribe-cta .arrow { font-size: 1.3rem; color: var(--green); font-weight: 700; }
+  .tab-btn { font-size: 0.88rem; }
   .success-msg { display: none; background: rgba(18,140,126,0.08); border: 1px solid var(--green); border-radius: 8px; padding: 11px 16px; color: var(--green-dark); font-size: 0.85rem; margin-top: 14px; text-align: center; }
 </style>
 </head>
@@ -68,9 +76,11 @@
     <span class="logo-sub">Game Management Platform</span>
   </div>
   <div class="divider"></div>
+  <div class="info-msg" id="sessionMsg"></div>
   <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('user')">User Login</button>
-    <button class="tab-btn" onclick="switchTab('subuser')">Staff Login</button>
+    <button class="tab-btn active" data-tab="user" onclick="switchTab('user')">Admin</button>
+    <button class="tab-btn" data-tab="subuser" onclick="switchTab('subuser')">Staff</button>
+    <button class="tab-btn" data-tab="sm" onclick="switchTab('sm')">Manager</button>
   </div>
 
   <!-- Normal User -->
@@ -87,7 +97,7 @@
     <div class="error-msg" id="loginError"></div>
     <div class="link-row">
       <button class="link-btn" onclick="openModal('cp-user')">Change Password</button>
-      <button class="link-btn" onclick="openModal('newuser')">New User? Register</button>
+      <a class="link-btn" href="/subscribe.html" style="text-decoration:none;">New User? Subscribe</a>
     </div>
   </div>
 
@@ -108,6 +118,24 @@
       <span></span>
     </div>
   </div>
+  <!-- Super Manager -->
+  <div class="tab-content" id="tab-sm">
+    <div class="form-group">
+      <label>Mobile Number</label>
+      <input type="text" id="smMobile" placeholder="10 digit mobile number" maxlength="10">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="smPassword" placeholder="Enter password">
+    </div>
+    <button class="btn-login" id="btnSmLogin" onclick="doSmLogin()">SUPER MANAGER LOGIN</button>
+    <div class="error-msg" id="smLoginError"></div>
+  </div>
+
+  <a class="subscribe-cta" href="/subscribe.html">
+    <div><b>Get a Subscription</b><span>Plan chunein, payment karein aur apna Admin account paayein</span></div>
+    <div class="arrow">&rarr;</div>
+  </a>
   <div class="login-footer">© 2025 Susu9 &nbsp;·&nbsp; Secure Login</div>
 </div>
 
@@ -194,11 +222,53 @@
 <script src="/js/api.js"></script>
 <script>
 function switchTab(tab) {
-  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', (i===0&&tab==='user')||(i===1&&tab==='subuser')));
-  document.getElementById('tab-user').classList.toggle('active', tab==='user');
-  document.getElementById('tab-subuser').classList.toggle('active', tab==='subuser');
-  document.getElementById('loginError').style.display='none';
-  document.getElementById('subLoginError').style.display='none';
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  ['user','subuser','sm'].forEach(t => document.getElementById('tab-' + t).classList.toggle('active', t === tab));
+  ['loginError','subLoginError','smLoginError'].forEach(id => document.getElementById(id).style.display='none');
+}
+
+function escHtml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// Expired / blocked: explain and offer renewal instead of a generic error.
+function subscriptionMessage(data, mobile) {
+  if (data && data.code === 'SUBSCRIPTION_EXPIRED') {
+    const q = mobile ? '?renew=1&mobile=' + encodeURIComponent(mobile) : '?renew=1';
+    return escHtml(data.message) + ' <a href="/subscribe.html' + q + '">Renew now &rarr;</a>';
+  }
+  return escHtml((data && data.message) || 'Invalid credentials');
+}
+
+// Message left behind by api.js when a session was ended by the server.
+(function showSessionMessage() {
+  let m = null;
+  try { m = JSON.parse(localStorage.getItem('susu9_login_msg') || 'null'); localStorage.removeItem('susu9_login_msg'); } catch (e) {}
+  if (!m || !m.message) return;
+  const el = document.getElementById('sessionMsg');
+  el.innerHTML = subscriptionMessage(m, null);
+  el.style.display = 'block';
+})();
+
+async function doSmLogin() {
+  const mobile = document.getElementById('smMobile').value.trim();
+  const password = document.getElementById('smPassword').value;
+  const btn = document.getElementById('btnSmLogin');
+  const err = document.getElementById('smLoginError');
+  if (!mobile || !password) { showErr(err,'Mobile and password required'); return; }
+  btn.disabled=true; btn.innerHTML='<span class="spinner"></span>Logging in...'; err.style.display='none';
+  try {
+    const res = await fetch(getApiUrl('/api/sm/login'), {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({mobile,password})
+    });
+    const data = await res.json();
+    if (data.success) {
+      localStorage.setItem('susu9_sm_token', data.token);
+      localStorage.setItem('susu9_sm_user', JSON.stringify(data.user));
+      window.location.href = '/pages/sm/dashboard.html';
+      return;
+    }
+    showErr(err, data.message || 'Invalid credentials');
+  } catch(e) { showErr(err,'Server error. Try again.'); }
+  btn.disabled=false; btn.textContent='SUPER MANAGER LOGIN';
 }
 
 async function doLogin() {
@@ -220,7 +290,7 @@ async function doLogin() {
       localStorage.setItem('susu9_user', JSON.stringify(data.user));
       window.location.href = '/pages/home.html';
     }
-    else { showErr(err, data.message||'Invalid credentials'); btn.disabled=false; btn.textContent='LOGIN'; }
+    else { err.innerHTML = subscriptionMessage(data, mobile); err.style.display='block'; btn.disabled=false; btn.textContent='LOGIN'; }
   } catch(e) { showErr(err,'Server error. Try again.'); btn.disabled=false; btn.textContent='LOGIN'; }
 }
 
@@ -254,6 +324,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key==='Enter') {
     if (document.querySelector('.modal-bg.show')) return; // modal ke andar Enter se login trigger na ho
     if (document.getElementById('tab-user').classList.contains('active')) doLogin();
+    else if (document.getElementById('tab-sm').classList.contains('active')) doSmLogin();
     else doSubLogin();
   }
 });

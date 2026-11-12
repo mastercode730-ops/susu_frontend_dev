@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment Requests - Super Manager</title>
+<script src="/js/theme-preload.js"></script>
+<link rel="stylesheet" href="/css/main.css">
+<style>
+.main-panel>.content{margin-top:50px!important;padding-top:24px!important;}
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;}
+.filter-bar .ftab{border:1px solid var(--border);background:#fff;border-radius:20px;padding:6px 14px;font-weight:700;font-size:.82rem;cursor:pointer;}
+.filter-bar .ftab.on{background:var(--primary);border-color:var(--primary);color:#fff;}
+.filter-bar input{flex:1;min-width:180px;}
+.req-table{width:100%;border-collapse:collapse;}
+.req-table th{background:LightGray;padding:8px 10px;text-align:left;font-size:.8rem;white-space:nowrap;}
+.req-table td{padding:9px 10px;border-bottom:1px solid #eee;font-size:.86rem;vertical-align:middle;}
+.req-table tr:hover td{background:#f8fbfa;cursor:pointer;}
+.req-detail{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.req-detail>*{min-width:0;}
+.req-detail .shot{border:1px solid var(--border);border-radius:10px;background:#f8f9fa;text-align:center;padding:6px;}
+.req-detail .shot img{max-width:100%;max-height:440px;border-radius:6px;cursor:zoom-in;}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #f1f3f5;font-size:.86rem;}
+.kv .k{color:var(--muted);}
+.kv .v{font-weight:700;text-align:right;word-break:break-word;}
+.notice{border-radius:8px;padding:10px 12px;font-size:.84rem;margin:10px 0;}
+.notice.info{background:rgba(13,110,253,.08);color:#084298;border:1px solid rgba(13,110,253,.3);}
+.notice.warn{background:rgba(253,126,20,.1);color:#8a4500;border:1px solid rgba(253,126,20,.4);}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.fgrid label{font-size:.75rem;font-weight:800;color:var(--text);margin-bottom:3px;display:block;}
+.creds{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px;font-family:Consolas,monospace;font-size:.95rem;line-height:1.7;white-space:pre-wrap;}
+@media (max-width:768px){ .req-detail,.fgrid{grid-template-columns:1fr;} .hide-sm{display:none;} }
+</style>
+</head>
+<body>
+
+<div class="content">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Payment Requests</div></div>
+        <div class="card-body">
+          <div class="filter-bar" id="filters">
+            <button class="ftab on" data-s="Pending">Pending</button>
+            <button class="ftab" data-s="Approved">Approved</button>
+            <button class="ftab" data-s="Rejected">Rejected</button>
+            <button class="ftab" data-s="All">All</button>
+            <input type="text" id="q" class="form-control" placeholder="Search mobile, name, UTR or #id">
+          </div>
+          <div class="table-responsive" id="list"><div class="loading"><span class="spinner"></span>Loading...</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Detail / approve modal -->
+<div class="modal-bg" id="mDetail">
+  <div class="modal-box wide">
+    <div class="modal-hd"><h3 id="dTitle">Request</h3><button class="modal-close" onclick="smCloseModal('mDetail')">&times;</button></div>
+    <div class="modal-body" id="dBody"></div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/nav.js"></script>
+<script src="/js/sm.js"></script>
+<script>
+let status = new URLSearchParams(location.search).get('status') || 'Pending';
+let plans = [];
+let current = null;
+let qTimer = null;
+
+const badgeFor = (s) => s === 'Approved' ? 'badge-accepted' : s === 'Rejected' ? 'badge-rejected' : 'badge-pending';
+
+async function load() {
+  const q = document.getElementById('q').value.trim();
+  const r = await SMAPI.get(`/api/sm/requests?status=${encodeURIComponent(status)}&q=${encodeURIComponent(q)}`);
+  const el = document.getElementById('list');
+  if (!r.success) { el.innerHTML = `<div class="empty-state">${smEsc(r.message)}</div>`; return; }
+  const rows = r.data || [];
+  if (!rows.length) { el.innerHTML = '<div class="empty-state">Koi request nahi mili</div>'; return; }
+  el.innerHTML = `<table class="req-table">
+    <thead><tr><th>#</th><th>Submitted</th><th>Name</th><th>Mobile</th><th>Plan</th><th>Amount</th><th class="hide-sm">UTR</th><th>Status</th></tr></thead>
+    <tbody>${rows.map(x => `<tr onclick="openRequest(${x.RequestID})">
+      <td><b>${x.RequestID}</b></td>
+      <td>${smDateTime(x.CreatedOn)}</td>
+      <td>${smEsc(x.FullName)} ${x.RequestType === 'RENEW' ? '<span class="badge badge-info">Renewal</span>' : ''}</td>
+      <td>${smEsc(x.Mobile)}</td>
+      <td>${smEsc(x.PlanName)}</td>
+      <td>${smInr(x.Amount)}</td>
+      <td class="hide-sm">${smEsc(x.TransactionRef || '-')}</td>
+      <td><span class="badge ${badgeFor(x.Status)}">${x.Status === 'Processing' ? 'Pending' : smEsc(x.Status)}</span></td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+async function openRequest(id) {
+  document.getElementById('dTitle').textContent = 'Request #' + id;
+  document.getElementById('dBody').innerHTML = '<div class="loading"><span class="spinner"></span>Loading...</div>';
+  smOpenModal('mDetail');
+  const r = await SMAPI.get('/api/sm/requests/' + id);
+  if (!r.success) { document.getElementById('dBody').innerHTML = `<div class="empty-state">${smEsc(r.message)}</div>`; return; }
+  current = r;
+  renderDetail();
+}
+
+function renderDetail() {
+  const d = current.data;
+  const ex = current.existingUser;
+  const pending = d.Status === 'Pending' || d.Status === 'Processing';
+  let account = '';
+  if (ex && ex.subscription) {
+    account = `<div class="notice info">Existing Admin <b>#${ex.UID}</b> (${smEsc(ex.subscription.planName || '-')}, ends ${smDate(ex.subscription.endDate)}, ${ex.subscription.state}). Approve karne par plan <b>extend</b> hoga — remaining days carry forward.</div>`;
+  } else if (ex) {
+    account = `<div class="notice warn">Is mobile ka ek login pehle se hai (UID #${ex.UID}, subscription ke bina — shayad customer/legacy). Approve karne par isi account par plan lag jayega. Password khali chhodenge to purana password rahega.</div>`;
+  }
+
+  const planOpts = plans.map(p => `<option value="${p.PlanID}" ${p.PlanID === d.fPlanID ? 'selected' : ''}>${smEsc(p.PlanName)} — ${smDur(p.DurationDays)} — ${smInr(p.Price)}${p.IsActive ? '' : ' (inactive)'}</option>`).join('');
+
+  const actions = pending ? `
+    <hr>
+    <h4 style="font-weight:800;margin-bottom:10px;">Approve &amp; ${ex ? 'extend account' : 'create Admin login'}</h4>
+    <div class="fgrid">
+      <div><label>Login mobile</label><input id="aMobile" class="form-control" maxlength="10" value="${smEsc(d.Mobile)}" oninput="this.value=this.value.replace(/\\D/g,'')"></div>
+      <div><label>Password ${ex ? '(optional — reset)' : ''}</label>
+        <div style="display:flex;gap:6px;"><input id="aPassword" class="form-control" value="${ex ? '' : smGenPassword()}" placeholder="${ex ? 'Leave blank to keep current' : ''}">
+        <button class="btn btn-secondary btn-sm" type="button" onclick="document.getElementById('aPassword').value=smGenPassword()">Generate</button></div></div>
+      <div><label>Plan</label><select id="aPlan" class="form-control">${planOpts}</select></div>
+      <div><label>Custom end date (optional)</label><input id="aEnd" type="date" class="form-control"></div>
+    </div>
+    <div style="margin-top:10px;"><label style="font-size:.75rem;font-weight:800;">Remarks (optional)</label><input id="aRemarks" class="form-control" maxlength="500" placeholder="e.g. Verified UTR with bank statement"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+      <button class="btn btn-success" id="btnApprove" onclick="approve()">&#10004; Approve</button>
+      <button class="btn btn-danger" onclick="toggleReject(true)">&#10006; Reject</button>
+    </div>
+    <div id="rejectBox" style="display:none;margin-top:12px;">
+      <label style="font-size:.75rem;font-weight:800;">Reason (payer will see this)</label>
+      <input id="rRemarks" class="form-control" maxlength="500" placeholder="e.g. Payment not received / amount mismatch">
+      <button class="btn btn-danger btn-sm" style="margin-top:8px;" onclick="reject()">Confirm reject</button>
+    </div>` : `
+    <hr><div class="notice ${d.Status === 'Approved' ? 'info' : 'warn'}">
+      <b>${smEsc(d.Status)}</b> by ${smEsc(d.ReviewedByName || '-')} on ${smDateTime(d.ReviewedOn)}${d.fCreatedUID ? ` · Admin UID #${d.fCreatedUID}` : ''}${d.Remarks ? `<br>Remarks: ${smEsc(d.Remarks)}` : ''}</div>`;
+
+  document.getElementById('dBody').innerHTML = `
+    <div class="req-detail">
+      <div>
+        <div class="kv"><span class="k">Type</span><span class="v">${d.RequestType === 'RENEW' ? 'Renewal' : 'New subscription'}</span></div>
+        <div class="kv"><span class="k">Name</span><span class="v">${smEsc(d.FullName)}</span></div>
+        <div class="kv"><span class="k">Mobile</span><span class="v">${smEsc(d.Mobile)}</span></div>
+        <div class="kv"><span class="k">Email</span><span class="v">${smEsc(d.Email || '-')}</span></div>
+        <div class="kv"><span class="k">Plan</span><span class="v">${smEsc(d.PlanName)} · ${smDur(d.DurationDays || 0)}</span></div>
+        <div class="kv"><span class="k">Amount expected</span><span class="v">${smInr(d.Amount)}</span></div>
+        <div class="kv"><span class="k">UTR / Ref</span><span class="v">${smEsc(d.TransactionRef || '-')}</span></div>
+        <div class="kv"><span class="k">Submitted</span><span class="v">${smDateTime(d.CreatedOn)}</span></div>
+        ${d.Notes ? `<div class="kv"><span class="k">Note</span><span class="v">${smEsc(d.Notes)}</span></div>` : ''}
+        ${account}
+      </div>
+      <div class="shot"><img src="${smEsc(d.Screenshot)}" alt="Payment screenshot" onclick="openShot()"><div style="font-size:.75rem;color:var(--muted);">Click to open full size</div></div>
+    </div>
+    <div id="actionsBox">${actions}</div>
+    <div id="credsOut"></div>`;
+}
+
+function openShot() {
+  const w = window.open('', '_blank');
+  if (w) w.document.write(`<title>Screenshot #${current.data.RequestID}</title><body style="margin:0;background:#111;display:flex;justify-content:center;"><img src="${current.data.Screenshot}" style="max-width:100%;">`);
+}
+
+function toggleReject(show) { document.getElementById('rejectBox').style.display = show ? '' : 'none'; }
+
+async function approve() {
+  const btn = document.getElementById('btnApprove');
+  const body = {
+    mobile: document.getElementById('aMobile').value.trim(),
+    password: document.getElementById('aPassword').value.trim(),
+    planId: parseInt(document.getElementById('aPlan').value, 10),
+    endDate: document.getElementById('aEnd').value || null,
+    remarks: document.getElementById('aRemarks').value.trim(),
+  };
+  if (!/^\d{10}$/.test(body.mobile)) return smToast('Mobile 10 digit ka hona chahiye', true);
+  if (!current.existingUser && body.password.length < 4) return smToast('Password kam se kam 4 characters', true);
+  btn.disabled = true; btn.textContent = 'Approving…';
+  const r = await SMAPI.post(`/api/sm/requests/${current.data.RequestID}/approve`, body);
+  btn.disabled = false; btn.innerHTML = '&#10004; Approve';
+  if (!r.success) return smToast(r.message, true);
+  showCredentials(r);
+  load();
+}
+
+function showCredentials(r) {
+  const site = location.origin + '/login.html';
+  const lines = [
+    `Susu9 Admin account ${r.created ? 'created' : 'renewed'} ✅`,
+    `Login: ${site}`,
+    `Mobile: ${r.mobile}`,
+    r.password ? `Password: ${r.password}` : 'Password: (unchanged)',
+    `Plan: ${r.planName}`,
+    `Valid till: ${smDate(r.endDate)}`,
+  ];
+  const text = lines.join('\n');
+  const wa = `https://wa.me/91${r.mobile}?text=${encodeURIComponent(text)}`;
+  document.getElementById('actionsBox').remove();
+  document.getElementById('credsOut').innerHTML = `
+    <hr><h4 style="font-weight:800;color:#0d5c32;">&#10004; ${smEsc(r.message)}</h4>
+    <p style="font-size:.85rem;color:var(--muted);">Ye details customer ko share karein. Password dobara nahi dikhega.</p>
+    <div class="creds" id="credsText">${smEsc(text)}</div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+      <button class="btn btn-secondary btn-sm" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('credsText').textContent).then(()=>smToast('Copied'))">Copy</button>
+      <a class="btn btn-success btn-sm" href="${wa}" target="_blank" rel="noopener">Send on WhatsApp</a>
+    </div>`;
+}
+
+async function reject() {
+  const remarks = document.getElementById('rRemarks').value.trim();
+  if (!remarks) return smToast('Reason likhein', true);
+  const r = await SMAPI.post(`/api/sm/requests/${current.data.RequestID}/reject`, { remarks });
+  if (!r.success) return smToast(r.message, true);
+  smToast('Request rejected');
+  smCloseModal('mDetail');
+  load();
+}
+
+document.getElementById('filters').addEventListener('click', (e) => {
+  const b = e.target.closest('.ftab');
+  if (!b) return;
+  status = b.dataset.s;
+  document.querySelectorAll('.ftab').forEach(x => x.classList.toggle('on', x === b));
+  load();
+});
+document.getElementById('q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(load, 350); });
+window.onSmNewRequests = () => { if (status === 'Pending' || status === 'All') load(); };
+
+(async () => {
+  if (!(await initSmPage('requests'))) return;
+  document.querySelectorAll('.ftab').forEach(x => x.classList.toggle('on', x.dataset.s === status));
+  const p = await SMAPI.get('/api/sm/plans');
+  plans = (p && p.data) || [];
+  await load();
+  const open = new URLSearchParams(location.search).get('open');
+  if (open) openRequest(parseInt(open, 10));
+})();
+</script>
+</body>
+</html>

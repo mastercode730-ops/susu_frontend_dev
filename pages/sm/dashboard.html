@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Super Manager - Susu9</title>
+<script src="/js/theme-preload.js"></script>
+<link rel="stylesheet" href="/css/main.css">
+<style>
+.main-panel>.content{margin-top:50px!important;padding-top:24px!important;}
+.stats-grid a{display:block;text-decoration:none;color:inherit;}
+.list-row{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid #eee;}
+.list-row:last-child{border-bottom:0;}
+.list-row .main{flex:1;min-width:0;}
+.list-row .t{font-weight:800;color:var(--text);}
+.list-row .s{font-size:.8rem;color:var(--muted);}
+</style>
+</head>
+<body>
+
+<div class="content">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Overview
+            <button class="btn btn-secondary btn-sm" style="float:right;" onclick="load()">&#8635; Refresh</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="stats-grid">
+            <a href="/pages/sm/requests.html"><div class="stat-card orange"><span class="stat-icon">&#128176;</span><div class="stat-value" id="sPending">-</div><div class="stat-label">Pending payments</div></div></a>
+            <a href="/pages/sm/admins.html?filter=active"><div class="stat-card"><span class="stat-icon">&#9989;</span><div class="stat-value" id="sActive">-</div><div class="stat-label">Active admins</div></div></a>
+            <a href="/pages/sm/admins.html?filter=expiring"><div class="stat-card purple"><span class="stat-icon">&#9203;</span><div class="stat-value" id="sSoon">-</div><div class="stat-label">Expiring in 7 days</div></div></a>
+            <a href="/pages/sm/admins.html?filter=expired"><div class="stat-card red"><span class="stat-icon">&#9888;</span><div class="stat-value" id="sExpired">-</div><div class="stat-label">Expired</div></div></a>
+            <div class="stat-card blue"><span class="stat-icon">&#128200;</span><div class="stat-value" id="sMonth">-</div><div class="stat-label">Revenue this month</div></div>
+            <div class="stat-card"><span class="stat-icon">&#127974;</span><div class="stat-value" id="sTotal">-</div><div class="stat-label">Revenue total</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Waiting for verification
+              <a href="/pages/sm/requests.html" class="btn btn-success btn-sm" style="float:right;">Open all</a></div></div>
+            <div class="card-body" id="pendingList"><div class="loading"><span class="spinner"></span>Loading...</div></div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Expiring soon
+              <a href="/pages/sm/admins.html?filter=expiring" class="btn btn-secondary btn-sm" style="float:right;">All admins</a></div></div>
+            <div class="card-body" id="soonList"><div class="loading"><span class="spinner"></span>Loading...</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/nav.js"></script>
+<script src="/js/sm.js"></script>
+<script>
+async function load() {
+  const [s, n, a] = await Promise.all([
+    SMAPI.get('/api/sm/summary'),
+    SMAPI.get('/api/sm/notifications'),
+    SMAPI.get('/api/sm/admins?filter=expiring'),
+  ]);
+  const d = (s && s.data) || {};
+  document.getElementById('sPending').textContent = d.PendingRequests ?? '-';
+  document.getElementById('sActive').textContent = d.ActiveAdmins ?? '-';
+  document.getElementById('sSoon').textContent = d.ExpiringSoon ?? '-';
+  document.getElementById('sExpired').textContent = d.ExpiredAdmins ?? '-';
+  document.getElementById('sMonth').textContent = smInr(d.RevenueThisMonth || 0);
+  document.getElementById('sTotal').textContent = smInr(d.RevenueTotal || 0);
+
+  const items = (n && n.items) || [];
+  document.getElementById('pendingList').innerHTML = items.length ? items.map(r => `
+    <div class="list-row">
+      <div class="main">
+        <div class="t">#${r.RequestID} · ${smEsc(r.FullName)} <span class="badge ${r.RequestType === 'RENEW' ? 'badge-info' : 'badge-pending'}">${r.RequestType === 'RENEW' ? 'Renewal' : 'New'}</span></div>
+        <div class="s">${smEsc(r.Mobile)} · ${smEsc(r.PlanName)} · ${smInr(r.Amount)} · ${smDateTime(r.CreatedOn)}</div>
+      </div>
+      <a class="btn btn-success btn-sm" href="/pages/sm/requests.html?open=${r.RequestID}">Verify</a>
+    </div>`).join('') : '<div class="empty-state">Koi pending payment nahi hai &#127881;</div>';
+
+  const soon = (a && a.data) || [];
+  document.getElementById('soonList').innerHTML = soon.length ? soon.slice(0, 10).map(x => `
+    <div class="list-row">
+      <div class="main">
+        <div class="t">${smEsc(x.FullName || x.Mobile)} <span class="s">#${x.UID}</span></div>
+        <div class="s">${smEsc(x.Mobile)} · ${smEsc(x.PlanName || '-')} · ends ${smDate(x.EndDate)}</div>
+      </div>
+      <span class="badge badge-pending">${x.DaysLeft === 0 ? 'today' : (x.DaysLeft + 1) + ' days'}</span>
+    </div>`).join('') : '<div class="empty-state">Agle 7 din mein koi plan expire nahi ho raha</div>';
+}
+
+window.onSmNewRequests = load;
+(async () => { if (await initSmPage('dashboard')) load(); })();
+</script>
+</body>
+</html>
