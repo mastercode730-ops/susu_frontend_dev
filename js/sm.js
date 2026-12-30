@@ -657,6 +657,31 @@ function injectSmTheme() {
       color: var(--sm-navy) !important;
       margin: 0 !important;
     }
+    .modal-hd .modal-close,
+    .modal-close {
+      background: #ffffff !important;
+      border: 1.5px solid var(--sm-line2) !important;
+      border-radius: 10px !important;
+      color: var(--sm-navy) !important;
+      width: 38px !important;
+      height: 38px !important;
+      min-width: 38px !important;
+      min-height: 38px !important;
+      font-size: 20px !important;
+      font-weight: 700 !important;
+      line-height: 1 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      cursor: pointer !important;
+      transition: background 0.15s, border-color 0.15s, color 0.15s !important;
+    }
+    .modal-hd .modal-close:hover,
+    .modal-close:hover {
+      background: var(--sm-red-soft) !important;
+      border-color: var(--sm-red) !important;
+      color: var(--sm-red) !important;
+    }
     .modal-body { padding: 20px 22px !important; max-width: 100vw; min-width: 0 !important; }
     .modal-body [class*="grid"] > *, .modal-body div[style*="display:flex"] > * { min-width: 0; }
     .modal-body .form-control { min-width: 0; max-width: 100%; }
