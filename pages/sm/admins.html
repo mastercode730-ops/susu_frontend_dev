@@ -255,7 +255,7 @@ async function openHistory(i) {
     <thead><tr><th>When</th><th>Action</th><th>Plan</th><th>Amount</th><th>Period</th><th>Request</th><th>By</th><th>Remarks</th></tr></thead>
     <tbody>${rows.map(h => `<tr><td>${smDateTime(h.CreatedOn)}</td><td>${smEsc(h.Action)}</td><td>${smEsc(h.PlanName || '-')}</td>
       <td>${h.Amount == null ? '-' : smInr(h.Amount)}</td><td>${h.StartDate ? smDate(h.StartDate) + ' → ' + smDate(h.EndDate) : '-'}</td>
-      <td>${h.fRequestID ? '#' + h.fRequestID : '-'}</td><td>${smEsc(h.ByName || '-')}</td><td>${smEsc(h.Remarks || '')}</td></tr>`).join('')}</tbody></table>`
+      <td>${h.fRequestID ? smReqId(h.fRequestID) : '-'}</td><td>${smEsc(h.ByName || '-')}</td><td>${smEsc(h.Remarks || '')}</td></tr>`).join('')}</tbody></table>`
     : '<div class="empty-state">No history</div>';
 }
 

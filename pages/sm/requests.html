@@ -74,7 +74,8 @@ let qTimer = null;
 const badgeFor = (s) => s === 'Approved' ? 'badge-accepted' : s === 'Rejected' ? 'badge-rejected' : 'badge-pending';
 
 async function load() {
-  const q = document.getElementById('q').value.trim();
+  const qRaw = document.getElementById('q').value.trim();
+  const q = qRaw.replace(/^#?yubi/i, '');
   const r = await SMAPI.get(`/api/sm/requests?status=${encodeURIComponent(status)}&q=${encodeURIComponent(q)}`);
   const el = document.getElementById('list');
   if (!r.success) { el.innerHTML = `<div class="empty-state">${smEsc(r.message)}</div>`; return; }
@@ -83,7 +84,7 @@ async function load() {
   el.innerHTML = `<table class="req-table">
     <thead><tr><th>#</th><th>Submitted</th><th>Name</th><th>Mobile</th><th>Plan</th><th>Amount</th><th class="hide-sm">UTR</th><th>Status</th></tr></thead>
     <tbody>${rows.map(x => `<tr onclick="openRequest(${x.RequestID})">
-      <td><b>${x.RequestID}</b></td>
+      <td><b>${smReqId(x.RequestID)}</b></td>
       <td>${smDateTime(x.CreatedOn)}</td>
       <td>${smEsc(x.FullName)} ${x.RequestType === 'RENEW' ? '<span class="badge badge-info">Renewal</span>' : ''}</td>
       <td>${smEsc(x.Mobile)}</td>
@@ -95,7 +96,7 @@ async function load() {
 }
 
 async function openRequest(id) {
-  document.getElementById('dTitle').textContent = 'Request #' + id;
+  document.getElementById('dTitle').textContent = 'Request ' + smReqId(id);
   document.getElementById('dBody').innerHTML = '<div class="loading"><span class="spinner"></span>Loading...</div>';
   smOpenModal('mDetail');
   const r = await SMAPI.get('/api/sm/requests/' + id);

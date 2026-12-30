@@ -69,15 +69,15 @@ header.site{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.96);ba
 .hero h1{font-size:clamp(34px,4.8vw,52px);font-weight:800;margin:20px 0 14px}
 .hero h1 .hl{color:var(--teal-dark)}
 .hero .sub{color:var(--muted);font-size:18px;max-width:560px}
-.paths{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:32px 0 24px}
-.path{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow-sm)}
+.paths{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:28px 0 24px;align-items:stretch}
+.path{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;height:100%}
 .path.new{border-color:var(--teal);background:var(--teal-soft)}
 .path .who{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
 .path.new .who{color:var(--teal-dark)}
 .path h3{font-size:19px;margin:6px 0 6px}
-.path p{color:var(--muted);font-size:14.5px;margin-bottom:16px}
+.path p{color:var(--muted);font-size:14.5px;margin-bottom:18px;flex:1}
+.path-actions{margin-top:auto;display:flex;flex-direction:column;gap:10px}
 .path .btn{width:100%}
-.path .btn+.btn{margin-top:10px}
 .trust-row{display:flex;flex-wrap:wrap;gap:10px 26px;color:var(--muted);font-size:14.5px;font-weight:600}
 .trust-row span{display:inline-flex;align-items:center;gap:7px}
 .trust-row svg{width:17px;height:17px;stroke:var(--teal);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -116,8 +116,8 @@ textarea.inp{min-height:78px;resize:vertical}
 .forgot-note b{color:var(--navy)}
 .activation-note{margin-top:16px;background:var(--amber-soft);border:1px solid #f0dcb8;border-radius:10px;padding:12px 15px;font-size:14px;color:#7c4a12}
 .activation-note b{color:var(--navy)}
-.user-type{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:18px}
-.type-pick{border:1.5px solid var(--line2);border-radius:12px;padding:16px;cursor:pointer;background:#fff;transition:.18s;display:block}
+.user-type{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;align-items:stretch}
+.type-pick{border:1.5px solid var(--line2);border-radius:12px;padding:16px;cursor:pointer;background:#fff;transition:.18s;display:flex;flex-direction:column;height:100%}
 .type-pick:hover{border-color:var(--teal)}
 .type-pick.on{border-color:var(--teal);background:var(--teal-soft);box-shadow:0 0 0 1px var(--teal)}
 .type-pick input{accent-color:var(--teal);width:19px;height:19px;margin-bottom:8px}
@@ -132,8 +132,8 @@ textarea.inp{min-height:78px;resize:vertical}
 .strip p{font-size:15.5px;flex:1;min-width:240px}
 .strip b{color:#fff}
 /* ---------- steps ---------- */
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:var(--shadow-sm)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:stretch}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;height:100%}
 .step .num{width:38px;height:38px;border-radius:50%;background:var(--teal-soft);color:var(--teal-dark);font-family:"Libre Franklin";font-weight:800;font-size:17px;display:grid;place-items:center;margin-bottom:14px}
 .step h3{font-size:17px;margin-bottom:6px}
 .step p{color:var(--muted);font-size:14.5px}
@@ -341,14 +341,19 @@ footer{background:#fff;border-top:1px solid var(--line);padding:52px 0 34px;marg
           <span class="who">Existing User</span>
           <h3>I already have an account</h3>
           <p>Complete your <b>subscription payment or renewal</b> to continue using your account without interruption. Your data and settings remain the same.</p>
-          <a class="btn btn-p" href="#subscribe" data-user-type="existing">Pay Subscription / Renew</a>
-          <a class="btn btn-g" href="#login">Login to Your Account</a>
+          <div class="path-actions">
+            <a class="btn btn-p" href="#subscribe" data-user-type="existing">Pay Subscription / Renew</a>
+            <a class="btn btn-g" href="#login">Login to Your Account</a>
+          </div>
         </div>
         <div class="path new">
           <span class="who">New User</span>
           <h3>I want a new account</h3>
           <p>Choose a subscription plan, make the payment, and get your new Admin account after verification.</p>
-          <a class="btn btn-navy" href="#pricing" data-user-type="new">See Plans &amp; Subscribe</a>
+          <div class="path-actions">
+            <a class="btn btn-navy" href="#pricing" data-user-type="new">See Plans &amp; Subscribe</a>
+            <a class="btn btn-g" href="#status">Check Request Status</a>
+          </div>
         </div>
       </div>
 
@@ -546,11 +551,11 @@ footer{background:#fff;border-top:1px solid var(--line);padding:52px 0 34px;marg
         <div class="tick"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
         <h3 style="font-size:22px;font-weight:800" id="successTitle">Thank you! Your request is submitted.</h3>
         <p style="color:var(--muted);margin-top:8px" id="successText">Please save your Request ID. Once verified by the Super Manager, your subscription will be activated and login details shared on your mobile number.</p>
-        <div class="req-id" id="reqId">#0</div>
+        <div class="req-id" id="reqId">#yubi1000</div>
         <p style="color:var(--faint);font-size:14px" id="successNote"></p>
         <div class="step-nav">
-          <a class="btn btn-g" href="#status">Check My Status</a>
-          <button type="button" class="btn btn-p" id="subAgain">Submit Another Request</button>
+          <button type="button" class="btn btn-g" id="subAgain">Submit Another Request</button>
+          <a class="btn btn-p" href="#login">Go to Login</a>
         </div>
       </div>
     </div>
@@ -572,7 +577,7 @@ footer{background:#fff;border-top:1px solid var(--line);padding:52px 0 34px;marg
       <form id="statusForm" novalidate>
         <div class="f2">
           <div class="field"><label for="sMobile">Mobile Number</label><input class="inp" id="sMobile" placeholder="10-digit mobile number" inputmode="numeric" maxlength="10"><div class="err-msg" id="eSMobile">Please enter a valid 10-digit mobile number.</div></div>
-          <div class="field"><label for="sReq">Request ID</label><input class="inp" id="sReq" placeholder="e.g. 1001" inputmode="numeric"><div class="err-msg" id="eSReq">Please enter your Request ID.</div></div>
+          <div class="field"><label for="sReq">Request ID</label><input class="inp" id="sReq" placeholder="e.g. #yubi1001"><div class="err-msg" id="eSReq">Please enter your Request ID.</div></div>
         </div>
         <button type="submit" class="btn btn-navy btn-block" id="statusBtn">Check Status</button>
       </form>
@@ -763,6 +768,7 @@ const $$ = (s, c) => Array.from((c || document).querySelectorAll(s));
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 const durText = (d) => d % 365 === 0 ? (d / 365 === 1 ? '1 year' : d / 365 + ' years') : d % 30 === 0 ? (d / 30 === 1 ? '1 month' : d / 30 + ' months') : d + ' days';
+const fmtReqId = (id) => '#yubi' + String(id == null ? '' : id).replace(/\D/g, '');
 const CHECK_SVG = '<svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>';
 
 let toastTimer;
@@ -1273,15 +1279,16 @@ $('#proofForm').addEventListener('submit', async (e) => {
       $('#s3msg').classList.add('show');
       return;
     }
-    $('#reqId').textContent = '#' + data.requestId;
+    const formattedId = fmtReqId(data.requestId);
+    $('#reqId').textContent = formattedId;
     $('#successTitle').textContent = userType === 'existing'
       ? 'Thank you! Your subscription payment is submitted.'
       : 'Thank you! Your request is submitted.';
     $('#successNote').textContent = selectedPlan.PlanName + ' (' + inr(selectedPlan.Price) + ') · ' + body.fullName + ' · ' + body.mobile;
     $('#sMobile').value = body.mobile;
-    $('#sReq').value = data.requestId;
+    $('#sReq').value = formattedId;
     showStep(4);
-    toast('Subscription request #' + data.requestId + ' submitted!');
+    toast('Subscription request ' + formattedId + ' submitted!');
   } catch (err) {
     $('#s3msg').textContent = 'Network error. Please try again.';
     $('#s3msg').classList.add('show');
@@ -1324,7 +1331,7 @@ $('#statusForm').addEventListener('submit', async (e) => {
     const step3Cls = isApproved ? 'done' : isRejected ? 'fail' : '';
     $('#statusOut').innerHTML = `
       <div class="status-head">
-        <b style="font-family:'Libre Franklin';color:var(--navy)">#${esc(d.RequestID)} · ${esc(d.PlanName || '')} · ${inr(d.Amount)}</b>
+        <b style="font-family:'Libre Franklin';color:var(--navy)">${esc(fmtReqId(d.RequestID))} · ${esc(d.PlanName || '')} · ${inr(d.Amount)}</b>
         <span class="status-pill st-${esc(d.Status)}">${esc(d.Status)}</span>
       </div>
       ${d.Remarks ? `<p style="margin-top:10px;font-size:14px;color:var(--ink)"><b>Remarks:</b> ${esc(d.Remarks)}</p>` : ''}

@@ -81,7 +81,7 @@ async function load() {
   document.getElementById('pendingList').innerHTML = items.length ? items.map(r => `
     <div class="list-row">
       <div class="main">
-        <div class="t">#${r.RequestID} · ${smEsc(r.FullName)} <span class="badge ${r.RequestType === 'RENEW' ? 'badge-info' : 'badge-pending'}">${r.RequestType === 'RENEW' ? 'Renewal' : 'New'}</span></div>
+        <div class="t">${smReqId(r.RequestID)} · ${smEsc(r.FullName)} <span class="badge ${r.RequestType === 'RENEW' ? 'badge-info' : 'badge-pending'}">${r.RequestType === 'RENEW' ? 'Renewal' : 'New'}</span></div>
         <div class="s">${smEsc(r.Mobile)} · ${smEsc(r.PlanName)} · ${smInr(r.Amount)} · ${smDateTime(r.CreatedOn)}</div>
       </div>
       <a class="btn btn-success btn-sm" href="/pages/sm/requests.html?open=${r.RequestID}">Verify</a>

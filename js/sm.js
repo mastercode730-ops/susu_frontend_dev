@@ -55,6 +55,7 @@ const smDateTime = (d) => (d ? new Date(d).toLocaleString('en-IN', { day: '2-dig
 const smIso = (d) => (d ? new Date(d).toISOString().slice(0, 10) : '');
 const smInr = (n) => (n == null ? '-' : '₹' + Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 }));
 const smDur = (d) => (d % 365 === 0 ? (d / 365 === 1 ? '1 year' : `${d / 365} years`) : d % 30 === 0 ? (d / 30 === 1 ? '1 month' : `${d / 30} months`) : `${d} days`);
+const smReqId = (id) => '#yubi' + String(id == null ? '' : id).replace(/\D/g, '');
 
 function smToast(msg, err = false) {
   if (typeof swal === 'function') swal(err ? 'Error' : 'Done', msg, { icon: err ? 'error' : 'success', timer: err ? 2600 : 1200, buttons: false });
@@ -429,13 +430,24 @@ function injectSmTheme() {
       padding: 20px 22px !important;
     }
 
-    /* ── KPI Stat Cards ── */
+    /* ── KPI Stat Cards & Equal-Height Dashboard Rows ── */
     .stats-grid {
       display: grid !important;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)) !important;
+      grid-template-columns: repeat(6, 1fr) !important;
       gap: 14px !important;
+      align-items: stretch !important;
+    }
+    .stats-grid > a {
+      display: flex !important;
+      text-decoration: none !important;
+      color: inherit !important;
     }
     .stat-card {
+      flex: 1 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      min-height: 132px !important;
       background: #ffffff !important;
       border: 1px solid var(--sm-line) !important;
       border-top: 3px solid var(--sm-teal) !important;
@@ -445,6 +457,24 @@ function injectSmTheme() {
       box-shadow: 0 2px 10px rgba(16, 36, 62, 0.04) !important;
       transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease !important;
       position: relative;
+    }
+    .row > .col-md-6 {
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    .row > .col-md-6 > .card {
+      flex: 1 !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    .row > .col-md-6 > .card > .card-body {
+      flex: 1 !important;
+    }
+    @media (max-width: 1180px) {
+      .stats-grid { grid-template-columns: repeat(3, 1fr) !important; }
+    }
+    @media (max-width: 640px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr) !important; }
     }
     .stats-grid a:hover .stat-card {
       transform: translateY(-2px);

@@ -57,13 +57,13 @@ header.site{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.96);ba
 .banner-top h1{font-size:clamp(28px,4vw,40px);font-weight:800;margin:14px 0 8px}
 .banner-top p{color:var(--muted);font-size:16.5px;max-width:680px}
 
-main{padding:36px 0 64px}
-.split{display:grid;grid-template-columns:.88fr 1.12fr;gap:36px;align-items:start}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:var(--shadow)}
-.after-list{display:grid;gap:14px}
-.after{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;box-shadow:var(--shadow-sm)}
-.after h3{font-size:16px;margin-bottom:4px}
-.after p{color:var(--muted);font-size:14.5px}
+main{padding:32px 0 64px}
+.info-strip{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:24px;align-items:stretch}
+.split{display:grid;grid-template-columns:1.22fr .78fr;gap:24px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.after{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;height:100%}
+.after h3{font-size:16px;margin-bottom:6px}
+.after p{color:var(--muted);font-size:14.5px;margin:0}
 
 .stepper{display:flex;align-items:center;margin-bottom:24px}
 .stp{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px;color:var(--faint)}
@@ -86,8 +86,8 @@ textarea.inp{min-height:76px;resize:vertical}
 .alert-box.show{display:block}
 .alert-box.err{background:var(--red-soft);border:1px solid #f2b8b5;color:var(--red)}
 
-.user-type{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:16px}
-.type-pick{border:1.5px solid var(--line2);border-radius:12px;padding:15px;cursor:pointer;background:#fff;transition:.18s;display:block}
+.user-type{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;align-items:stretch}
+.type-pick{border:1.5px solid var(--line2);border-radius:12px;padding:15px;cursor:pointer;background:#fff;transition:.18s;display:flex;flex-direction:column;height:100%}
 .type-pick:hover{border-color:var(--teal)}
 .type-pick.on{border-color:var(--teal);background:var(--teal-soft);box-shadow:0 0 0 1px var(--teal)}
 .type-pick input{accent-color:var(--teal);width:18px;height:18px;margin-bottom:6px}
@@ -151,7 +151,7 @@ textarea.inp{min-height:76px;resize:vertical}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,90px);z-index:120;background:var(--navy);color:#fff;border-radius:12px;padding:13px 20px;font-weight:600;box-shadow:var(--shadow);transition:transform .3s;max-width:92vw;text-align:center}
 #toast.show{transform:translate(-50%,0)}
 
-@media(max-width:900px){.split{grid-template-columns:1fr}}
+@media(max-width:900px){.split,.info-strip{grid-template-columns:1fr}}
 @media(max-width:600px){
   .user-type,.f2,.pay-grid{grid-template-columns:1fr}
   .qr{max-width:220px;margin:0 auto;width:100%}
@@ -182,9 +182,9 @@ textarea.inp{min-height:76px;resize:vertical}
 </div>
 
 <main>
-  <div class="wrap split">
-    <!-- Left column: info + status checker -->
-    <div class="after-list">
+  <div class="wrap">
+    <!-- Top equal-height info cards -->
+    <div class="info-strip">
       <div class="after">
         <h3>Existing users: your account stays the same</h3>
         <p>Pay with your registered 10-digit mobile number. After verification, your plan is extended on the <b style="color:var(--navy)">same account</b> — all games, customers, balances, and Staff logins stay untouched.</p>
@@ -193,109 +193,110 @@ textarea.inp{min-height:76px;resize:vertical}
         <h3>New users: quick Admin setup</h3>
         <p>Pick a plan, pay, and upload your proof. After verification, the Super Manager shares your new Admin login credentials on your mobile number.</p>
       </div>
+    </div>
 
-      <!-- Check Request Status -->
-      <div class="panel" id="statusCard" style="padding:24px;">
-        <h3 style="font-size:19px;font-weight:800">Check Request Status</h3>
-        <p style="color:var(--muted);font-size:14px;margin:4px 0 16px">Already submitted? Enter your mobile number and Request ID.</p>
-        <form id="statusForm" novalidate>
-          <div class="f2">
-            <div class="field"><label for="stMobile">Mobile Number</label><input class="inp" id="stMobile" maxlength="10" inputmode="numeric" placeholder="10-digit mobile"></div>
-            <div class="field"><label for="stId">Request ID</label><input class="inp" id="stId" inputmode="numeric" placeholder="e.g. 1001"></div>
+    <!-- Main 2-column aligned grid: Left = Pay Subscription, Right = Check Request Status -->
+    <div class="split">
+      <!-- Left column: 3-step subscription card -->
+      <div class="panel">
+        <h3 style="font-size:22px;font-weight:800" id="subTitle">Pay Subscription</h3>
+        <p style="color:var(--muted);font-size:14.5px;margin:5px 0 22px">Step 1: Account &amp; plan &nbsp;·&nbsp; Step 2: Payment &nbsp;·&nbsp; Step 3: Upload proof</p>
+
+        <div class="stepper" aria-hidden="true">
+          <div class="stp on" data-stp="1"><span class="c">1</span><span class="lbl">Choose Plan</span></div><div class="stp-line"></div>
+          <div class="stp" data-stp="2"><span class="c">2</span><span class="lbl">Make Payment</span></div><div class="stp-line"></div>
+          <div class="stp" data-stp="3"><span class="c">3</span><span class="lbl">Upload Proof</span></div>
+        </div>
+
+        <!-- STEP 1 -->
+        <div class="sub-step" data-step="1">
+          <div class="field" style="margin-bottom:10px"><label>Who is paying?</label></div>
+          <div class="user-type" role="radiogroup">
+            <label class="type-pick on" data-type-pick="existing"><input type="radio" name="userType" value="existing" checked><b>I am an existing user</b><small>Renew or activate my existing SUSU9 account.</small></label>
+            <label class="type-pick" data-type-pick="new"><input type="radio" name="userType" value="new"><b>I am a new user</b><small>Create a new Admin account after verification.</small></label>
           </div>
+          <div id="existingIdBox">
+            <div class="field">
+              <label for="existingId">Registered Mobile Number <span class="hint">(your existing login ID)</span></label>
+              <input class="inp" id="existingId" maxlength="10" inputmode="numeric" placeholder="10-digit registered mobile number">
+              <div class="err-msg" id="eExistingId">Please enter your 10-digit registered mobile number.</div>
+            </div>
+          </div>
+          <div class="type-note" id="newUserNote" hidden><b>New user:</b> after payment verification, your new Admin login will be created on the mobile number you provide in Step 3.</div>
+
+          <div class="field" style="margin-bottom:10px"><label>Choose your plan</label></div>
+          <div class="plan-pick" id="plans"><div style="color:var(--muted);padding:16px;text-align:center;">Loading plans…</div></div>
+          <div class="alert-box err" id="s1msg"></div>
+          <div class="step-nav"><button type="button" class="btn btn-p" id="toPay" disabled>Continue to Payment →</button></div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div class="sub-step" data-step="2" hidden>
+          <p style="color:var(--muted);margin-bottom:18px">Please pay <b style="color:var(--navy)" id="payAmount">₹0</b> for the <b style="color:var(--navy)" id="payPlan">Plan</b> using QR, UPI ID, or bank transfer below.</p>
+          <div class="pay-grid">
+            <div class="qr" id="qrBox"><div>QR not available</div></div>
+            <div class="pay-lines" id="payDetails"></div>
+          </div>
+          <div class="pay-note" id="payNote"></div>
+          <div class="step-nav">
+            <button type="button" class="btn btn-g" data-back="1">← Change Plan</button>
+            <button type="button" class="btn btn-p" id="toStep3">I Have Paid →</button>
+          </div>
+        </div>
+
+        <!-- STEP 3 -->
+        <form class="sub-step" data-step="3" id="proofForm" hidden novalidate>
+          <div class="type-note" id="step3Summary"></div>
+          <div class="f2">
+            <div class="field"><label for="fName">Full Name *</label><input class="inp" id="fName" maxlength="150" placeholder="Your full name"><div class="err-msg" id="eName">Please enter your name.</div></div>
+            <div class="field"><label for="fMobile" id="fMobileLabel">Mobile Number * <span class="hint">(login ID)</span></label><input class="inp" id="fMobile" maxlength="10" inputmode="numeric" placeholder="10-digit mobile"><div class="err-msg" id="eMobile">Enter a valid 10-digit mobile number.</div></div>
+          </div>
+          <div class="f2">
+            <div class="field"><label for="fEmail">Email <span class="hint">(optional)</span></label><input class="inp" id="fEmail" maxlength="150" type="email" placeholder="you@example.com"></div>
+            <div class="field"><label for="fRef">Transaction / UTR Ref <span class="hint">(optional)</span></label><input class="inp" id="fRef" maxlength="100" placeholder="e.g. 4123 5678 9012"></div>
+          </div>
+          <div class="field">
+            <label>Payment Screenshot *</label>
+            <div class="drop" id="drop" tabindex="0" role="button">
+              <b>Tap here to upload</b> your payment screenshot<br><small>or drag &amp; drop / paste · PNG or JPG · up to 10 MB</small>
+            </div>
+            <input type="file" id="fFile" accept="image/*" hidden>
+            <div id="proofPreview"><img id="proofImg" alt="Screenshot preview"><div class="fname"><span id="proofName"></span><button type="button" class="copy-btn" id="proofRemove">Remove</button></div></div>
+            <div class="err-msg" id="eFile">Please upload your payment screenshot.</div>
+          </div>
+          <div class="field"><label for="fNotes">Note for Verifier <span class="hint">(optional)</span></label><textarea class="inp" id="fNotes" maxlength="500" placeholder="Anything we should know"></textarea></div>
+          <div class="alert-box err" id="s3msg"></div>
+          <div class="step-nav">
+            <button type="button" class="btn btn-g" data-back="2">← Back</button>
+            <button type="submit" class="btn btn-p" id="btnSubmit">Submit for Verification</button>
+          </div>
+        </form>
+
+        <!-- STEP 4 -->
+        <div class="sub-step success-box" data-step="4" hidden>
+          <div class="tick"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
+          <h3 style="font-size:22px;font-weight:800">Payment submitted!</h3>
+          <p style="color:var(--muted);margin-top:8px">Save your Request ID below. After verification by the Super Manager, your subscription will be activated.</p>
+          <div class="req-id" id="ridOut">#yubi1000</div>
+          <p style="color:var(--faint);font-size:14px" id="successNote"></p>
+          <div class="step-nav">
+            <button type="button" class="btn btn-g" id="subAgain">Submit Another Request</button>
+            <a class="btn btn-p" href="/login.html">Go to Login</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right column: Check Request Status -->
+      <div class="panel" id="statusCard">
+        <h3 style="font-size:20px;font-weight:800">Check Request Status</h3>
+        <p style="color:var(--muted);font-size:14.5px;margin:5px 0 20px">Already submitted? Enter your mobile number and Request ID.</p>
+        <form id="statusForm" novalidate>
+          <div class="field"><label for="stMobile">Mobile Number</label><input class="inp" id="stMobile" maxlength="10" inputmode="numeric" placeholder="10-digit mobile"></div>
+          <div class="field"><label for="stId">Request ID</label><input class="inp" id="stId" placeholder="e.g. #yubi1001"></div>
           <button type="submit" class="btn btn-navy btn-block" id="statusBtn">Check Status</button>
         </form>
         <div class="alert-box err" id="statusErr"></div>
         <div class="status-out" id="stOut"></div>
-      </div>
-    </div>
-
-    <!-- Right column: 3-step subscription card -->
-    <div class="panel">
-      <h3 style="font-size:22px;font-weight:800" id="subTitle">Pay Subscription</h3>
-      <p style="color:var(--muted);font-size:14.5px;margin:5px 0 22px">Step 1: Account &amp; plan &nbsp;·&nbsp; Step 2: Payment &nbsp;·&nbsp; Step 3: Upload proof</p>
-
-      <div class="stepper" aria-hidden="true">
-        <div class="stp on" data-stp="1"><span class="c">1</span><span class="lbl">Choose Plan</span></div><div class="stp-line"></div>
-        <div class="stp" data-stp="2"><span class="c">2</span><span class="lbl">Make Payment</span></div><div class="stp-line"></div>
-        <div class="stp" data-stp="3"><span class="c">3</span><span class="lbl">Upload Proof</span></div>
-      </div>
-
-      <!-- STEP 1 -->
-      <div class="sub-step" data-step="1">
-        <div class="field" style="margin-bottom:10px"><label>Who is paying?</label></div>
-        <div class="user-type" role="radiogroup">
-          <label class="type-pick on" data-type-pick="existing"><input type="radio" name="userType" value="existing" checked><b>I am an existing user</b><small>Renew or activate my existing SUSU9 account.</small></label>
-          <label class="type-pick" data-type-pick="new"><input type="radio" name="userType" value="new"><b>I am a new user</b><small>Create a new Admin account after verification.</small></label>
-        </div>
-        <div id="existingIdBox">
-          <div class="field">
-            <label for="existingId">Registered Mobile Number <span class="hint">(your existing login ID)</span></label>
-            <input class="inp" id="existingId" maxlength="10" inputmode="numeric" placeholder="10-digit registered mobile number">
-            <div class="err-msg" id="eExistingId">Please enter your 10-digit registered mobile number.</div>
-          </div>
-        </div>
-        <div class="type-note" id="newUserNote" hidden><b>New user:</b> after payment verification, your new Admin login will be created on the mobile number you provide in Step 3.</div>
-
-        <div class="field" style="margin-bottom:10px"><label>Choose your plan</label></div>
-        <div class="plan-pick" id="plans"><div style="color:var(--muted);padding:16px;text-align:center;">Loading plans…</div></div>
-        <div class="alert-box err" id="s1msg"></div>
-        <div class="step-nav"><button type="button" class="btn btn-p" id="toPay" disabled>Continue to Payment →</button></div>
-      </div>
-
-      <!-- STEP 2 -->
-      <div class="sub-step" data-step="2" hidden>
-        <p style="color:var(--muted);margin-bottom:18px">Please pay <b style="color:var(--navy)" id="payAmount">₹0</b> for the <b style="color:var(--navy)" id="payPlan">Plan</b> using QR, UPI ID, or bank transfer below.</p>
-        <div class="pay-grid">
-          <div class="qr" id="qrBox"><div>QR not available</div></div>
-          <div class="pay-lines" id="payDetails"></div>
-        </div>
-        <div class="pay-note" id="payNote"></div>
-        <div class="step-nav">
-          <button type="button" class="btn btn-g" data-back="1">← Change Plan</button>
-          <button type="button" class="btn btn-p" id="toStep3">I Have Paid →</button>
-        </div>
-      </div>
-
-      <!-- STEP 3 -->
-      <form class="sub-step" data-step="3" id="proofForm" hidden novalidate>
-        <div class="type-note" id="step3Summary"></div>
-        <div class="f2">
-          <div class="field"><label for="fName">Full Name *</label><input class="inp" id="fName" maxlength="150" placeholder="Your full name"><div class="err-msg" id="eName">Please enter your name.</div></div>
-          <div class="field"><label for="fMobile" id="fMobileLabel">Mobile Number * <span class="hint">(login ID)</span></label><input class="inp" id="fMobile" maxlength="10" inputmode="numeric" placeholder="10-digit mobile"><div class="err-msg" id="eMobile">Enter a valid 10-digit mobile number.</div></div>
-        </div>
-        <div class="f2">
-          <div class="field"><label for="fEmail">Email <span class="hint">(optional)</span></label><input class="inp" id="fEmail" maxlength="150" type="email" placeholder="you@example.com"></div>
-          <div class="field"><label for="fRef">Transaction / UTR Ref <span class="hint">(optional)</span></label><input class="inp" id="fRef" maxlength="100" placeholder="e.g. 4123 5678 9012"></div>
-        </div>
-        <div class="field">
-          <label>Payment Screenshot *</label>
-          <div class="drop" id="drop" tabindex="0" role="button">
-            <b>Tap here to upload</b> your payment screenshot<br><small>or drag &amp; drop / paste · PNG or JPG · up to 10 MB</small>
-          </div>
-          <input type="file" id="fFile" accept="image/*" hidden>
-          <div id="proofPreview"><img id="proofImg" alt="Screenshot preview"><div class="fname"><span id="proofName"></span><button type="button" class="copy-btn" id="proofRemove">Remove</button></div></div>
-          <div class="err-msg" id="eFile">Please upload your payment screenshot.</div>
-        </div>
-        <div class="field"><label for="fNotes">Note for Verifier <span class="hint">(optional)</span></label><textarea class="inp" id="fNotes" maxlength="500" placeholder="Anything we should know"></textarea></div>
-        <div class="alert-box err" id="s3msg"></div>
-        <div class="step-nav">
-          <button type="button" class="btn btn-g" data-back="2">← Back</button>
-          <button type="submit" class="btn btn-p" id="btnSubmit">Submit for Verification</button>
-        </div>
-      </form>
-
-      <!-- STEP 4 -->
-      <div class="sub-step success-box" data-step="4" hidden>
-        <div class="tick"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
-        <h3 style="font-size:22px;font-weight:800">Payment submitted!</h3>
-        <p style="color:var(--muted);margin-top:8px">Save your Request ID below. After verification by the Super Manager, your subscription will be activated.</p>
-        <div class="req-id" id="ridOut">#0</div>
-        <p style="color:var(--faint);font-size:14px" id="successNote"></p>
-        <div class="step-nav">
-          <a class="btn btn-g" href="/login.html">Go to Login</a>
-          <button type="button" class="btn btn-p" id="subAgain">Submit Another Request</button>
-        </div>
       </div>
     </div>
   </div>
@@ -313,6 +314,7 @@ const params = new URLSearchParams(location.search);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 const durText = (d) => d % 365 === 0 ? (d / 365 === 1 ? '1 year' : d / 365 + ' years') : d % 30 === 0 ? (d / 30 === 1 ? '1 month' : d / 30 + ' months') : d + ' days';
+const fmtReqId = (id) => '#yubi' + String(id == null ? '' : id).replace(/\D/g, '');
 
 let plans = [], selected = null, payInfo = {}, screenshot = null;
 let userType = params.get('renew') ? 'existing' : 'new';
@@ -509,12 +511,13 @@ $('#proofForm').addEventListener('submit', async (e) => {
     });
     const data = await r.json().catch(() => ({ success: false, message: 'Server error (' + r.status + ')' }));
     if (!data.success) { $('#s3msg').textContent = data.message || 'Submit failed'; $('#s3msg').classList.add('show'); return; }
-    $('#ridOut').textContent = '#' + data.requestId;
+    const formattedId = fmtReqId(data.requestId);
+    $('#ridOut').textContent = formattedId;
     $('#successNote').textContent = selected.PlanName + ' (' + inr(selected.Price) + ') · ' + body.fullName + ' · ' + body.mobile;
     $('#stMobile').value = body.mobile;
-    $('#stId').value = data.requestId;
+    $('#stId').value = formattedId;
     go(4);
-    toast('Request #' + data.requestId + ' submitted!');
+    toast('Request ' + formattedId + ' submitted!');
   } catch (err) {
     $('#s3msg').textContent = 'Network error. Please try again.'; $('#s3msg').classList.add('show');
   } finally {
@@ -551,7 +554,7 @@ $('#statusForm').addEventListener('submit', async (e) => {
     const step3Cls = isApproved ? 'done' : isRejected ? 'fail' : '';
     $('#stOut').innerHTML = `
       <div class="status-head">
-        <b style="font-family:'Libre Franklin';color:var(--navy)">#${esc(d.RequestID)} · ${esc(d.PlanName || '')} · ${inr(d.Amount)}</b>
+        <b style="font-family:'Libre Franklin';color:var(--navy)">${esc(fmtReqId(d.RequestID))} · ${esc(d.PlanName || '')} · ${inr(d.Amount)}</b>
         <span class="status-pill st-${esc(d.Status)}">${esc(d.Status)}</span>
       </div>
       ${d.Remarks ? `<p style="margin-top:8px;font-size:13.5px;color:var(--ink)"><b>Remarks:</b> ${esc(d.Remarks)}</p>` : ''}
