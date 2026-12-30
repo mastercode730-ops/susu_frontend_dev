@@ -307,8 +307,10 @@ async function saveSubUser() {
       showToast(btnText === 'Save' ? 'Data Saved Successfully!' : 'Data Updated Successfully!');
       cancelForm();
       await loadUsers();
+    } else if (r?.code === 'PLAN_LIMIT') {
+      if (!r._limitToastShown && typeof showPlanLimitToast === 'function') showPlanLimitToast(r.message);
     } else {
-      showToast('Something Went Wrong!', true);
+      showToast(r?.message || 'Something Went Wrong!', true);
     }
   } catch(e) {
     showToast('Something Went Wrong!', true);

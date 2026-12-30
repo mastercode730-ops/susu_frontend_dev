@@ -888,6 +888,8 @@ async function saveCustomer() {
     toast(cid ? 'Contact updated!' : 'Contact saved!', 'ok');
     resetForm();
     await loadCustomers();
+  } else if (r?.code === 'PLAN_LIMIT') {
+    if (!r._limitToastShown && typeof showPlanLimitToast === 'function') showPlanLimitToast(r.message);
   } else {
     toast(r?.message || 'Error saving contact', 'err');
   }

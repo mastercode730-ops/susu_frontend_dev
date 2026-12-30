@@ -57,6 +57,13 @@ const API = {
       return null;
     }
 
+    if (res.status === 403 && data && data.code === 'PLAN_LIMIT') {
+      if (typeof showPlanLimitToast === 'function') {
+        showPlanLimitToast(data.message);
+        data._limitToastShown = true;
+      }
+    }
+
     return data;
   },
 
@@ -82,6 +89,69 @@ if (typeof window !== 'undefined') {
   window.API = API;
   window.API_BASE = API_BASE;
   window.getApiUrl = getApiUrl;
+  window.showPlanLimitToast = showPlanLimitToast;
+}
+
+// Sleek UI/UX toast for subscription plan limits (with Upgrade CTA)
+function showPlanLimitToast(message) {
+  if (typeof document === 'undefined') return;
+  const old = document.getElementById('susu9-plan-limit-toast');
+  if (old) old.remove();
+  if (!document.getElementById('susu9-plan-limit-toast-css')) {
+    const st = document.createElement('style');
+    st.id = 'susu9-plan-limit-toast-css';
+    st.textContent = `
+      @keyframes s9LimitSlide { from { opacity:0; transform:translateY(16px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
+      #susu9-plan-limit-toast {
+        position: fixed; right: 20px; bottom: 22px; z-index: 99999; width: min(400px, calc(100vw - 28px));
+        background: #10243e; color: #fff; border-radius: 14px; padding: 16px 18px;
+        border: 1px solid rgba(255,255,255,.12); border-left: 4px solid #f59e0b;
+        box-shadow: 0 18px 44px rgba(16,36,62,.32); font-family: "Public Sans", system-ui, -apple-system, sans-serif;
+        animation: s9LimitSlide .24s ease-out;
+      }
+      #susu9-plan-limit-toast .plt-top { display:flex; align-items:flex-start; gap:12px; }
+      #susu9-plan-limit-toast .plt-ic {
+        width:36px; height:36px; border-radius:10px; background:rgba(245,158,11,.18); color:#fbbf24;
+        display:grid; place-items:center; font-size:17px; flex:none;
+      }
+      #susu9-plan-limit-toast .plt-body { flex:1; min-width:0; }
+      #susu9-plan-limit-toast .plt-title { font-weight:800; font-size:14.5px; color:#fff; margin-bottom:3px; }
+      #susu9-plan-limit-toast .plt-msg { font-size:13.2px; color:#dbe6f2; line-height:1.45; }
+      #susu9-plan-limit-toast .plt-x {
+        background:rgba(255,255,255,.1); border:none; color:#dbe6f2; width:28px; height:28px;
+        border-radius:8px; font-size:16px; cursor:pointer; display:grid; place-items:center; flex:none;
+      }
+      #susu9-plan-limit-toast .plt-x:hover { background:rgba(255,255,255,.2); color:#fff; }
+      #susu9-plan-limit-toast .plt-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:12px; }
+      #susu9-plan-limit-toast .plt-btn {
+        background:#0e7c6b; color:#fff; border:none; border-radius:9px; padding:7px 14px;
+        font-size:13px; font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:6px; cursor:pointer;
+      }
+      #susu9-plan-limit-toast .plt-btn:hover { background:#0a6355; color:#fff; text-decoration:none; }
+    `;
+    document.head.appendChild(st);
+  }
+  const el = document.createElement('div');
+  el.id = 'susu9-plan-limit-toast';
+  el.setAttribute('role', 'alert');
+  const safe = String(message || 'Plan limit reached. Please upgrade your plan to add more.').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  el.innerHTML = `
+    <div class="plt-top">
+      <div class="plt-ic">&#9888;</div>
+      <div class="plt-body">
+        <div class="plt-title">Plan Limit Reached</div>
+        <div class="plt-msg">${safe}</div>
+      </div>
+      <button type="button" class="plt-x" aria-label="Close">&times;</button>
+    </div>
+    <div class="plt-actions">
+      <a class="plt-btn" href="/pages/my-subscription.html">Upgrade Plan &rarr;</a>
+    </div>
+  `;
+  el.querySelector('.plt-x').onclick = () => el.remove();
+  document.body.appendChild(el);
+  clearTimeout(window.__s9PlanLimitTimer);
+  window.__s9PlanLimitTimer = setTimeout(() => { if (el.parentNode) el.remove(); }, 8000);
 }
 
 // Current user helper
