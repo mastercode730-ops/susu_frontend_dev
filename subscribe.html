@@ -1,309 +1,453 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Susu9 - Subscribe</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310243e'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='white' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2314b8a6'/%3E%3C/svg%3E">
+<title>SUSU9 — Subscribe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Noto+Sans:wght@400;500;700&display=swap');
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  :root {
-    --green: #128c7e; --green-dark: #075e54; --green-pale: rgba(18,140,126,0.08);
-    --bg: #f4f6f9; --card: #ffffff; --border: #dee2e6;
-    --text: #212529; --muted: #6c757d; --error: #dc3545; --warn: #fd7e14;
-  }
-  body { font-family: 'Noto Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
-  .bg-grid { position: fixed; inset: 0; z-index: 0; background-image: linear-gradient(rgba(18,140,126,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(18,140,126,0.06) 1px, transparent 1px); background-size: 40px 40px; pointer-events: none; }
-  .wrap { position: relative; z-index: 1; max-width: 920px; margin: 0 auto; padding: 28px 16px 48px; }
-  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
-  .brand { font-family: 'Rajdhani', sans-serif; font-size: 2rem; font-weight: 700; color: var(--green); letter-spacing: 3px; text-decoration: none; }
-  .top a.login { font-size: .85rem; font-weight: 700; color: var(--green); text-decoration: none; border: 1px solid var(--green); border-radius: 8px; padding: 8px 14px; background: #fff; }
-  h1 { font-family: 'Rajdhani', sans-serif; font-size: 1.7rem; font-weight: 700; margin-bottom: 4px; }
-  .lead { color: var(--muted); font-size: .9rem; margin-bottom: 22px; }
+:root{
+  --navy:#10243e; --navy2:#17345c; --ink:#1c2b3a; --muted:#5b6b7c; --faint:#8494a7;
+  --bg:#f4f7fb; --card:#ffffff; --line:#dbe3ec; --line2:#c3d0de;
+  --teal:#0e7c6b; --teal-dark:#0a6355; --teal-soft:#e6f4f1;
+  --amber:#b45309; --amber-soft:#fdf3e3; --red:#c0392b; --red-soft:#fdecea;
+  --r:14px; --shadow:0 10px 34px rgba(16,36,62,.10); --shadow-sm:0 2px 10px rgba(16,36,62,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:"Public Sans",system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.6;overflow-x:hidden}
+h1,h2,h3,h4{font-family:"Libre Franklin","Public Sans",sans-serif;line-height:1.18;color:var(--navy);letter-spacing:-.01em}
+a{color:var(--teal-dark);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font-family:inherit;cursor:pointer}
+img{max-width:100%}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:12px 24px;border-radius:10px;border:1.5px solid transparent;
+  font-weight:700;font-size:15px;transition:background .18s,border-color .18s,color .18s;text-align:center}
+.btn:hover{text-decoration:none}
+.btn-p{background:var(--teal);color:#fff}
+.btn-p:hover{background:var(--teal-dark)}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-navy:hover{background:var(--navy2)}
+.btn-g{background:#fff;border-color:var(--line2);color:var(--navy)}
+.btn-g:hover{border-color:var(--navy)}
+.btn-sm{min-height:42px;padding:8px 16px;font-size:14px}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.btn-block{width:100%}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
 
-  .steps { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
-  .step { flex: 1; min-width: 120px; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid var(--border); font-size: .8rem; color: var(--muted); font-weight: 600; }
-  .step .n { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #f1f3f5; font-size: .75rem; flex: none; }
-  .step.on { border-color: var(--green); color: var(--green-dark); }
-  .step.on .n { background: var(--green); color: #fff; }
-  .step.done .n { background: var(--green-pale); color: var(--green); }
+header.site{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px}
+.logo{display:flex;align-items:center;gap:11px;color:var(--navy)}
+.logo:hover{text-decoration:none}
+.logo-mark{width:40px;height:40px;border-radius:10px;background:var(--navy);display:grid;place-items:center;flex:none}
+.logo-mark svg{width:24px;height:24px}
+.logo b{font-family:"Libre Franklin";font-size:22px;font-weight:800;letter-spacing:.06em;display:block;line-height:1}
+.logo b i{font-style:normal;color:var(--teal)}
+.logo small{display:block;font-size:9.5px;letter-spacing:.24em;color:var(--faint);font-weight:700;margin-top:3px}
 
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.04), 0 12px 32px rgba(0,0,0,0.06); margin-bottom: 18px; }
-  .card h2 { font-family: 'Rajdhani', sans-serif; font-size: 1.25rem; font-weight: 700; margin-bottom: 14px; }
+.banner-top{background:linear-gradient(180deg,#eaf0f7 0%,var(--bg) 100%);border-bottom:1px solid var(--line);padding:34px 0 30px}
+.badge{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line2);border-radius:99px;padding:6px 14px;font-size:12.5px;font-weight:700;color:var(--navy)}
+.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--teal)}
+.banner-top h1{font-size:clamp(28px,4vw,40px);font-weight:800;margin:14px 0 8px}
+.banner-top p{color:var(--muted);font-size:16.5px;max-width:680px}
 
-  .plans { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
-  .plan { position: relative; border: 2px solid var(--border); border-radius: 14px; padding: 18px; cursor: pointer; background: #fff; transition: border-color .15s, box-shadow .15s, transform .15s; text-align: left; font: inherit; color: inherit; }
-  .plan:hover { border-color: rgba(18,140,126,.5); transform: translateY(-2px); }
-  .plan.sel { border-color: var(--green); box-shadow: 0 0 0 4px rgba(18,140,126,.12); }
-  .plan .pname { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 1.2rem; }
-  .plan .price { font-size: 1.7rem; font-weight: 700; color: var(--green-dark); margin: 6px 0 2px; }
-  .plan .dur { font-size: .8rem; color: var(--muted); }
-  .plan ul { list-style: none; margin-top: 12px; font-size: .82rem; }
-  .plan li { padding: 3px 0; }
-  .plan li::before { content: '✓ '; color: var(--green); font-weight: 700; }
-  .plan .tick { position: absolute; top: 12px; right: 12px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border); }
-  .plan.sel .tick { background: var(--green); border-color: var(--green); box-shadow: inset 0 0 0 3px #fff; }
+main{padding:36px 0 64px}
+.split{display:grid;grid-template-columns:.88fr 1.12fr;gap:36px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:var(--shadow)}
+.after-list{display:grid;gap:14px}
+.after{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;box-shadow:var(--shadow-sm)}
+.after h3{font-size:16px;margin-bottom:4px}
+.after p{color:var(--muted);font-size:14.5px}
 
-  .pay { display: grid; grid-template-columns: 260px 1fr; gap: 22px; align-items: start; }
-  .qr { text-align: center; }
-  .qr img { width: 100%; max-width: 240px; border-radius: 12px; border: 1px solid var(--border); background: #fff; padding: 8px; }
-  .qr .noqr { padding: 40px 10px; border: 1px dashed var(--border); border-radius: 12px; color: var(--muted); font-size: .85rem; }
-  .amount { margin-top: 10px; font-size: .85rem; color: var(--muted); }
-  .amount b { display: block; font-size: 1.6rem; color: var(--text); }
-  .kv { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #f1f3f5; font-size: .88rem; }
-  .kv:last-child { border-bottom: 0; }
-  .kv .k { color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .5px; }
-  .kv .v { font-weight: 700; text-align: right; word-break: break-all; }
-  .copy { margin-left: 8px; border: 1px solid var(--border); background: #fff; border-radius: 6px; font-size: .7rem; padding: 3px 8px; cursor: pointer; color: var(--green-dark); font-weight: 700; }
-  .note { background: var(--green-pale); border-radius: 10px; padding: 12px 14px; font-size: .84rem; margin-top: 14px; line-height: 1.5; white-space: pre-line; }
+.stepper{display:flex;align-items:center;margin-bottom:24px}
+.stp{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px;color:var(--faint)}
+.stp .c{width:34px;height:34px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;font-size:14px;flex:none;background:#fff}
+.stp.on{color:var(--teal-dark)} .stp.on .c{border-color:var(--teal);color:var(--teal-dark)}
+.stp.done{color:var(--navy)} .stp.done .c{background:var(--teal);border-color:var(--teal);color:#fff}
+.stp-line{flex:1;height:2px;background:var(--line);margin:0 12px;min-width:16px}
 
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .fg { margin-bottom: 14px; }
-  label { display: block; color: var(--muted); font-size: 0.72rem; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 6px; font-weight: 600; }
-  label .req { color: var(--error); }
-  input, textarea { width: 100%; background: #f8f9fa; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; color: var(--text); font-family: inherit; font-size: .95rem; outline: none; transition: border-color .2s, box-shadow .2s; }
-  input:focus, textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(18,140,126,0.1); }
-  textarea { resize: vertical; min-height: 64px; }
-  .drop { border: 2px dashed var(--border); border-radius: 12px; padding: 18px; text-align: center; cursor: pointer; color: var(--muted); font-size: .88rem; transition: border-color .2s, background .2s; }
-  .drop:hover, .drop.over { border-color: var(--green); background: var(--green-pale); }
-  .drop img { max-width: 100%; max-height: 280px; border-radius: 8px; display: block; margin: 0 auto 8px; }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--green); color: #fff; border: none; border-radius: 8px; padding: 13px 22px; font-family: 'Rajdhani', sans-serif; font-size: 1.05rem; font-weight: 700; letter-spacing: 1.5px; cursor: pointer; transition: background .2s; }
-  .btn:hover { background: var(--green-dark); }
-  .btn:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; }
-  .btn.ghost { background: #fff; color: var(--green-dark); border: 1px solid var(--border); }
-  .actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
-  .msg { display: none; border-radius: 8px; padding: 11px 14px; font-size: .86rem; margin-top: 12px; }
-  .msg.err { display: block; background: rgba(220,53,69,0.08); border: 1px solid var(--error); color: var(--error); }
-  .msg.ok { display: block; background: var(--green-pale); border: 1px solid var(--green); color: var(--green-dark); }
-  .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .hidden { display: none !important; }
-  .success { text-align: center; padding: 10px 0; }
-  .success .big { font-size: 3rem; }
-  .success .rid { display: inline-block; margin: 12px 0; padding: 10px 20px; border-radius: 10px; background: var(--green-pale); font-size: 1.4rem; font-weight: 700; color: var(--green-dark); letter-spacing: 1px; }
-  .status-pill { display: inline-block; padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: .8rem; }
-  .st-Pending { background: rgba(253,126,20,.12); color: #a14d00; }
-  .st-Approved { background: rgba(25,135,84,.12); color: #0d5c32; }
-  .st-Rejected { background: rgba(220,53,69,.12); color: #8b1a24; }
-  .muted { color: var(--muted); font-size: .85rem; }
-  .loading { padding: 30px; text-align: center; color: var(--muted); }
+.field{margin-bottom:16px}
+.field label{display:block;font-size:14px;font-weight:700;color:var(--navy);margin-bottom:7px}
+.field .hint{font-weight:500;color:var(--faint);font-size:13px}
+.inp{width:100%;min-height:52px;background:#fff;border:1.5px solid var(--line2);border-radius:10px;color:var(--ink);
+  padding:12px 14px;font-size:15.5px;font-family:inherit;transition:border-color .18s,box-shadow .18s;outline:none}
+textarea.inp{min-height:76px;resize:vertical}
+.inp:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,124,107,.15)}
+.inp.err{border-color:var(--red);box-shadow:0 0 0 3px rgba(192,57,43,.12)}
+.err-msg{display:none;color:var(--red);font-size:13px;font-weight:600;margin-top:6px}
+.err-msg.show{display:block}
+.alert-box{display:none;border-radius:10px;padding:12px 14px;font-size:14px;font-weight:600;margin-top:12px}
+.alert-box.show{display:block}
+.alert-box.err{background:var(--red-soft);border:1px solid #f2b8b5;color:var(--red)}
 
-  @media (max-width: 720px) {
-    .pay { grid-template-columns: 1fr; }
-    .grid2 { grid-template-columns: 1fr; }
-    .step span.t { display: none; }
-    .step { min-width: 0; justify-content: center; }
-    .card { padding: 16px; }
-  }
+.user-type{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:16px}
+.type-pick{border:1.5px solid var(--line2);border-radius:12px;padding:15px;cursor:pointer;background:#fff;transition:.18s;display:block}
+.type-pick:hover{border-color:var(--teal)}
+.type-pick.on{border-color:var(--teal);background:var(--teal-soft);box-shadow:0 0 0 1px var(--teal)}
+.type-pick input{accent-color:var(--teal);width:18px;height:18px;margin-bottom:6px}
+.type-pick b{font-family:"Libre Franklin";font-size:15px;color:var(--navy);display:block}
+.type-pick small{color:var(--muted);font-size:13px;line-height:1.4;display:block;margin-top:3px}
+.type-note{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--muted);margin-bottom:16px}
+.type-note b{color:var(--navy)}
+
+.plan-pick{display:grid;gap:11px}
+.pick{display:flex;align-items:center;gap:14px;border:1.5px solid var(--line2);border-radius:12px;padding:16px 18px;cursor:pointer;background:#fff;transition:.18s;min-height:68px}
+.pick:hover{border-color:var(--teal)}
+.pick.on{border-color:var(--teal);background:var(--teal-soft);box-shadow:0 0 0 1px var(--teal)}
+.pick input{accent-color:var(--teal);width:20px;height:20px;flex:none}
+.pick b{font-family:"Libre Franklin";font-size:16px;color:var(--navy);display:block}
+.pick small{color:var(--muted);font-size:13.5px}
+.pick .amt{margin-left:auto;font-family:"Libre Franklin";font-weight:800;font-size:19px;color:var(--navy);white-space:nowrap}
+
+.pay-grid{display:grid;grid-template-columns:200px 1fr;gap:22px;align-items:start}
+.qr{border:2px dashed var(--line2);border-radius:14px;aspect-ratio:1;display:grid;place-items:center;text-align:center;padding:12px;color:var(--faint);font-size:13px;background:var(--bg);overflow:hidden}
+.qr.has-img{border-style:solid;border-color:var(--line);background:#fff;padding:8px}
+.qr img{width:100%;height:100%;object-fit:contain;border-radius:8px;display:block}
+.pay-lines{display:grid;gap:2px;font-size:15px}
+.pay-lines .pl{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px dashed var(--line);padding:10px 0}
+.pay-lines .pl:last-child{border-bottom:none}
+.pay-lines span{color:var(--muted)} .pay-lines b{color:var(--navy);text-align:right;word-break:break-all}
+.copy-btn{background:var(--teal-soft);border:1px solid #bfe0d8;color:var(--teal-dark);border-radius:8px;padding:5px 12px;font-size:12.5px;font-weight:800;min-height:32px;margin-left:8px}
+.pay-note{margin-top:14px;background:var(--teal-soft);border:1px solid #bfe0d8;border-radius:10px;padding:12px 15px;font-size:14px;color:var(--ink);white-space:pre-line;display:none}
+
+.drop{border:2px dashed var(--line2);border-radius:12px;padding:26px 18px;text-align:center;color:var(--muted);cursor:pointer;transition:.18s;background:var(--bg)}
+.drop:hover,.drop.over{border-color:var(--teal);color:var(--teal-dark)}
+.drop b{color:var(--navy)}
+#proofPreview{display:none;margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#proofPreview img{display:block;width:100%;max-height:240px;object-fit:contain;background:#0b1522}
+#proofPreview .fname{padding:10px 14px;font-size:13.5px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.step-nav{display:flex;gap:12px;margin-top:24px}
+.step-nav .btn{flex:1}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+.success-box{text-align:center;padding:10px 4px}
+.success-box .tick{width:68px;height:68px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);border:2px solid var(--teal)}
+.success-box .tick svg{width:30px;height:30px;stroke:var(--teal-dark);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.req-id{display:inline-block;font-family:"Libre Franklin";font-weight:800;letter-spacing:.06em;background:var(--bg);border:1.5px dashed var(--line2);border-radius:10px;padding:10px 20px;margin:12px 0 8px;color:var(--navy);font-size:22px}
+
+.status-out{display:none;margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--bg)}
+.status-out.show{display:block}
+.status-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.status-pill{display:inline-block;padding:4px 12px;border-radius:99px;font-weight:800;font-size:12.5px}
+.st-Pending{background:var(--amber-soft);color:var(--amber)}
+.st-Approved{background:var(--teal-soft);color:var(--teal-dark)}
+.st-Rejected{background:var(--red-soft);color:var(--red)}
+.timeline{margin-top:14px}
+.tl{display:flex;gap:13px;position:relative;padding-bottom:18px}
+.tl::before{content:"";position:absolute;left:11px;top:26px;bottom:0;width:2px;background:var(--line2)}
+.tl:last-child{padding-bottom:0}.tl:last-child::before{display:none}
+.tl .d{width:24px;height:24px;border-radius:50%;border:2px solid var(--line2);flex:none;display:grid;place-items:center;font-size:11px;font-weight:800;background:#fff;z-index:1;color:var(--faint)}
+.tl.done .d{background:var(--teal);border-color:var(--teal);color:#fff}
+.tl.now .d{border-color:var(--amber);color:var(--amber)}
+.tl.fail .d{background:var(--red);border-color:var(--red);color:#fff}
+.tl b{display:block;font-size:14.5px;color:var(--navy)}.tl small{color:var(--muted);font-size:13.5px}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,90px);z-index:120;background:var(--navy);color:#fff;border-radius:12px;padding:13px 20px;font-weight:600;box-shadow:var(--shadow);transition:transform .3s;max-width:92vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+@media(max-width:600px){
+  .user-type,.f2,.pay-grid{grid-template-columns:1fr}
+  .qr{max-width:220px;margin:0 auto;width:100%}
+  .panel{padding:20px}
+  .stp span.lbl{display:none}
+  .step-nav{flex-direction:column-reverse}
+}
 </style>
 </head>
 <body>
-<div class="bg-grid"></div>
-<div class="wrap">
-  <div class="top">
-    <a class="brand" href="/login.html">SUSU9</a>
-    <a class="login" href="/login.html">Already have an account? Login</a>
+
+<header class="site">
+  <div class="wrap nav-in">
+    <a class="logo" href="/login.html">
+      <span class="logo-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="19" fill="none" stroke="#fff" stroke-width="7"/><circle cx="32" cy="32" r="6" fill="#14b8a6"/></svg></span>
+      <span><b>SUSU<i>9</i></b><small>GAME MANAGEMENT</small></span>
+    </a>
+    <a class="btn btn-g btn-sm" href="/login.html">← Back to Login</a>
   </div>
+</header>
 
-  <h1 id="pageTitle">Get your Admin subscription</h1>
-  <p class="lead" id="pageLead">Plan chunein, QR / bank se payment karein, screenshot upload karein. Verification ke baad aapko Admin login milega.</p>
-
-  <div class="steps" id="steps">
-    <div class="step on" data-s="1"><span class="n">1</span><span class="t">Choose plan</span></div>
-    <div class="step" data-s="2"><span class="n">2</span><span class="t">Pay</span></div>
-    <div class="step" data-s="3"><span class="n">3</span><span class="t">Upload proof</span></div>
+<div class="banner-top">
+  <div class="wrap">
+    <span class="badge" id="pageBadge">SUSU9 Subscription</span>
+    <h1 id="pageTitle">Get your Admin subscription</h1>
+    <p id="pageLead">Choose a plan, pay via UPI QR or bank transfer, and upload your screenshot. Once verified, your Admin access is activated.</p>
   </div>
-
-  <!-- Step 1: plans -->
-  <section class="card" id="s1">
-    <h2>1. Choose a plan</h2>
-    <div class="plans" id="plans"><div class="loading">Loading plans…</div></div>
-    <div class="msg" id="s1msg"></div>
-    <div class="actions" style="margin-top:16px;">
-      <span></span>
-      <button class="btn" id="toPay" onclick="go(2)" disabled>Continue to payment &rarr;</button>
-    </div>
-  </section>
-
-  <!-- Step 2: payment details -->
-  <section class="card hidden" id="s2">
-    <h2>2. Make the payment</h2>
-    <div class="pay">
-      <div class="qr">
-        <div id="qrBox"><div class="noqr">QR code not available</div></div>
-        <div class="amount">Amount to pay<b id="payAmount">₹0</b><span id="payPlan"></span></div>
-      </div>
-      <div>
-        <div id="payDetails"></div>
-        <div class="note" id="payNote" style="display:none;"></div>
-      </div>
-    </div>
-    <div class="actions" style="margin-top:18px;">
-      <button class="btn ghost" onclick="go(1)">&larr; Change plan</button>
-      <button class="btn" onclick="go(3)">I have paid &rarr;</button>
-    </div>
-  </section>
-
-  <!-- Step 3: proof -->
-  <section class="card hidden" id="s3">
-    <h2>3. Upload payment proof</h2>
-    <div class="grid2">
-      <div class="fg"><label>Full name <span class="req">*</span></label><input id="fName" maxlength="150" placeholder="Your name"></div>
-      <div class="fg"><label>Mobile number <span class="req">*</span></label><input id="fMobile" maxlength="10" inputmode="numeric" placeholder="10 digit — this becomes your login ID"></div>
-      <div class="fg"><label>Email (optional)</label><input id="fEmail" maxlength="150" type="email" placeholder="you@example.com"></div>
-      <div class="fg"><label>Transaction / UTR ref (optional)</label><input id="fRef" maxlength="100" placeholder="e.g. 4123 5678 9012"></div>
-    </div>
-    <div class="fg">
-      <label>Payment screenshot <span class="req">*</span></label>
-      <div class="drop" id="drop" onclick="document.getElementById('fFile').click()">
-        <div id="dropInner">📎 Click to choose, or drag &amp; drop the screenshot here<br><span class="muted">PNG / JPG, up to 10 MB</span></div>
-      </div>
-      <input type="file" id="fFile" accept="image/*" class="hidden">
-    </div>
-    <div class="fg"><label>Note for verifier (optional)</label><textarea id="fNotes" maxlength="500" placeholder="Anything we should know"></textarea></div>
-    <div class="msg" id="s3msg"></div>
-    <div class="actions">
-      <button class="btn ghost" onclick="go(2)">&larr; Back</button>
-      <button class="btn" id="btnSubmit" onclick="submitRequest()">Submit for verification</button>
-    </div>
-  </section>
-
-  <!-- Done -->
-  <section class="card hidden" id="s4">
-    <div class="success">
-      <div class="big">✅</div>
-      <h2 style="margin:8px 0 4px;">Payment submitted</h2>
-      <p class="muted">Your request ID</p>
-      <div class="rid" id="ridOut">#0</div>
-      <p class="muted" style="max-width:520px;margin:0 auto;line-height:1.6;">Isse save kar lijiye. Payment verify hone ke baad Super Manager aapke mobile number par Admin login details share karenge. Status niche check kar sakte hain.</p>
-    </div>
-  </section>
-
-  <!-- Status check -->
-  <section class="card" id="statusCard">
-    <h2>Check request status</h2>
-    <div class="grid2">
-      <div class="fg"><label>Mobile number</label><input id="stMobile" maxlength="10" inputmode="numeric" placeholder="10 digit mobile"></div>
-      <div class="fg"><label>Request ID</label><input id="stId" inputmode="numeric" placeholder="e.g. 1001"></div>
-    </div>
-    <button class="btn ghost" onclick="checkStatus()">Check status</button>
-    <div id="stOut" style="margin-top:14px;"></div>
-  </section>
 </div>
+
+<main>
+  <div class="wrap split">
+    <!-- Left column: info + status checker -->
+    <div class="after-list">
+      <div class="after">
+        <h3>Existing users: your account stays the same</h3>
+        <p>Pay with your registered 10-digit mobile number. After verification, your plan is extended on the <b style="color:var(--navy)">same account</b> — all games, customers, balances, and Staff logins stay untouched.</p>
+      </div>
+      <div class="after">
+        <h3>New users: quick Admin setup</h3>
+        <p>Pick a plan, pay, and upload your proof. After verification, the Super Manager shares your new Admin login credentials on your mobile number.</p>
+      </div>
+
+      <!-- Check Request Status -->
+      <div class="panel" id="statusCard" style="padding:24px;">
+        <h3 style="font-size:19px;font-weight:800">Check Request Status</h3>
+        <p style="color:var(--muted);font-size:14px;margin:4px 0 16px">Already submitted? Enter your mobile number and Request ID.</p>
+        <form id="statusForm" novalidate>
+          <div class="f2">
+            <div class="field"><label for="stMobile">Mobile Number</label><input class="inp" id="stMobile" maxlength="10" inputmode="numeric" placeholder="10-digit mobile"></div>
+            <div class="field"><label for="stId">Request ID</label><input class="inp" id="stId" inputmode="numeric" placeholder="e.g. 1001"></div>
+          </div>
+          <button type="submit" class="btn btn-navy btn-block" id="statusBtn">Check Status</button>
+        </form>
+        <div class="alert-box err" id="statusErr"></div>
+        <div class="status-out" id="stOut"></div>
+      </div>
+    </div>
+
+    <!-- Right column: 3-step subscription card -->
+    <div class="panel">
+      <h3 style="font-size:22px;font-weight:800" id="subTitle">Pay Subscription</h3>
+      <p style="color:var(--muted);font-size:14.5px;margin:5px 0 22px">Step 1: Account &amp; plan &nbsp;·&nbsp; Step 2: Payment &nbsp;·&nbsp; Step 3: Upload proof</p>
+
+      <div class="stepper" aria-hidden="true">
+        <div class="stp on" data-stp="1"><span class="c">1</span><span class="lbl">Choose Plan</span></div><div class="stp-line"></div>
+        <div class="stp" data-stp="2"><span class="c">2</span><span class="lbl">Make Payment</span></div><div class="stp-line"></div>
+        <div class="stp" data-stp="3"><span class="c">3</span><span class="lbl">Upload Proof</span></div>
+      </div>
+
+      <!-- STEP 1 -->
+      <div class="sub-step" data-step="1">
+        <div class="field" style="margin-bottom:10px"><label>Who is paying?</label></div>
+        <div class="user-type" role="radiogroup">
+          <label class="type-pick on" data-type-pick="existing"><input type="radio" name="userType" value="existing" checked><b>I am an existing user</b><small>Renew or activate my existing SUSU9 account.</small></label>
+          <label class="type-pick" data-type-pick="new"><input type="radio" name="userType" value="new"><b>I am a new user</b><small>Create a new Admin account after verification.</small></label>
+        </div>
+        <div id="existingIdBox">
+          <div class="field">
+            <label for="existingId">Registered Mobile Number <span class="hint">(your existing login ID)</span></label>
+            <input class="inp" id="existingId" maxlength="10" inputmode="numeric" placeholder="10-digit registered mobile number">
+            <div class="err-msg" id="eExistingId">Please enter your 10-digit registered mobile number.</div>
+          </div>
+        </div>
+        <div class="type-note" id="newUserNote" hidden><b>New user:</b> after payment verification, your new Admin login will be created on the mobile number you provide in Step 3.</div>
+
+        <div class="field" style="margin-bottom:10px"><label>Choose your plan</label></div>
+        <div class="plan-pick" id="plans"><div style="color:var(--muted);padding:16px;text-align:center;">Loading plans…</div></div>
+        <div class="alert-box err" id="s1msg"></div>
+        <div class="step-nav"><button type="button" class="btn btn-p" id="toPay" disabled>Continue to Payment →</button></div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="sub-step" data-step="2" hidden>
+        <p style="color:var(--muted);margin-bottom:18px">Please pay <b style="color:var(--navy)" id="payAmount">₹0</b> for the <b style="color:var(--navy)" id="payPlan">Plan</b> using QR, UPI ID, or bank transfer below.</p>
+        <div class="pay-grid">
+          <div class="qr" id="qrBox"><div>QR not available</div></div>
+          <div class="pay-lines" id="payDetails"></div>
+        </div>
+        <div class="pay-note" id="payNote"></div>
+        <div class="step-nav">
+          <button type="button" class="btn btn-g" data-back="1">← Change Plan</button>
+          <button type="button" class="btn btn-p" id="toStep3">I Have Paid →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <form class="sub-step" data-step="3" id="proofForm" hidden novalidate>
+        <div class="type-note" id="step3Summary"></div>
+        <div class="f2">
+          <div class="field"><label for="fName">Full Name *</label><input class="inp" id="fName" maxlength="150" placeholder="Your full name"><div class="err-msg" id="eName">Please enter your name.</div></div>
+          <div class="field"><label for="fMobile" id="fMobileLabel">Mobile Number * <span class="hint">(login ID)</span></label><input class="inp" id="fMobile" maxlength="10" inputmode="numeric" placeholder="10-digit mobile"><div class="err-msg" id="eMobile">Enter a valid 10-digit mobile number.</div></div>
+        </div>
+        <div class="f2">
+          <div class="field"><label for="fEmail">Email <span class="hint">(optional)</span></label><input class="inp" id="fEmail" maxlength="150" type="email" placeholder="you@example.com"></div>
+          <div class="field"><label for="fRef">Transaction / UTR Ref <span class="hint">(optional)</span></label><input class="inp" id="fRef" maxlength="100" placeholder="e.g. 4123 5678 9012"></div>
+        </div>
+        <div class="field">
+          <label>Payment Screenshot *</label>
+          <div class="drop" id="drop" tabindex="0" role="button">
+            <b>Tap here to upload</b> your payment screenshot<br><small>or drag &amp; drop / paste · PNG or JPG · up to 10 MB</small>
+          </div>
+          <input type="file" id="fFile" accept="image/*" hidden>
+          <div id="proofPreview"><img id="proofImg" alt="Screenshot preview"><div class="fname"><span id="proofName"></span><button type="button" class="copy-btn" id="proofRemove">Remove</button></div></div>
+          <div class="err-msg" id="eFile">Please upload your payment screenshot.</div>
+        </div>
+        <div class="field"><label for="fNotes">Note for Verifier <span class="hint">(optional)</span></label><textarea class="inp" id="fNotes" maxlength="500" placeholder="Anything we should know"></textarea></div>
+        <div class="alert-box err" id="s3msg"></div>
+        <div class="step-nav">
+          <button type="button" class="btn btn-g" data-back="2">← Back</button>
+          <button type="submit" class="btn btn-p" id="btnSubmit">Submit for Verification</button>
+        </div>
+      </form>
+
+      <!-- STEP 4 -->
+      <div class="sub-step success-box" data-step="4" hidden>
+        <div class="tick"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
+        <h3 style="font-size:22px;font-weight:800">Payment submitted!</h3>
+        <p style="color:var(--muted);margin-top:8px">Save your Request ID below. After verification by the Super Manager, your subscription will be activated.</p>
+        <div class="req-id" id="ridOut">#0</div>
+        <p style="color:var(--faint);font-size:14px" id="successNote"></p>
+        <div class="step-nav">
+          <a class="btn btn-g" href="/login.html">Go to Login</a>
+          <button type="button" class="btn btn-p" id="subAgain">Submit Another Request</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script src="/js/api.js"></script>
 <script>
+(function(){
+"use strict";
+const $ = (s, c) => (c || document).querySelector(s);
+const $$ = (s, c) => Array.from((c || document).querySelectorAll(s));
 const params = new URLSearchParams(location.search);
-let plans = [];
-let selected = null;
-let payInfo = {};
-let screenshot = null;
-
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 const durText = (d) => d % 365 === 0 ? (d / 365 === 1 ? '1 year' : d / 365 + ' years') : d % 30 === 0 ? (d / 30 === 1 ? '1 month' : d / 30 + ' months') : d + ' days';
 
+let plans = [], selected = null, payInfo = {}, screenshot = null;
+let userType = params.get('renew') ? 'existing' : 'new';
+
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+function setErr(input, msgEl, bad) {
+  input.classList.toggle('err', bad);
+  if (msgEl) msgEl.classList.toggle('show', bad);
+  return !bad;
+}
 async function getJSON(url) {
   const r = await fetch(getApiUrl(url));
   return r.json().catch(() => ({ success: false, message: 'Server error' }));
 }
-
-function setMsg(id, text, ok) {
+['existingId', 'fMobile', 'stMobile'].forEach(id => {
   const el = document.getElementById(id);
-  el.className = 'msg ' + (text ? (ok ? 'ok' : 'err') : '');
-  el.textContent = text || '';
-}
+  el.addEventListener('input', () => { el.value = el.value.replace(/\D/g, '').slice(0, 10); });
+});
 
-async function init() {
-  if (params.get('renew')) {
-    document.getElementById('pageTitle').textContent = 'Renew your subscription';
-    document.getElementById('pageLead').textContent = 'Plan chunein aur payment karein. Verification ke baad aapke existing Admin account ki validity badh jayegi.';
-  }
-  const m = (params.get('mobile') || '').replace(/\D/g, '').slice(0, 10);
-  if (m) { document.getElementById('fMobile').value = m; document.getElementById('stMobile').value = m; }
-
-  const [p, info] = await Promise.all([getJSON('/api/subscription/plans'), getJSON('/api/subscription/payment-info')]);
-  payInfo = (info && info.data) || {};
-  if (!p || !p.success) {
-    document.getElementById('plans').innerHTML = '';
-    setMsg('s1msg', (p && p.message) || 'Plans load nahi ho paye. Thodi der baad try karein.');
-    return;
-  }
-  plans = p.data || [];
-  renderPlans();
+function setUserType(type) {
+  userType = type;
+  $$('[data-type-pick]').forEach(el => {
+    const on = el.getAttribute('data-type-pick') === type;
+    el.classList.toggle('on', on);
+    el.querySelector('input').checked = on;
+  });
+  $('#existingIdBox').hidden = (type !== 'existing');
+  $('#newUserNote').hidden = (type !== 'new');
+  $('#subTitle').textContent = type === 'existing' ? 'Renew / Activate Subscription' : 'New Admin Subscription';
 }
+$$('[data-type-pick]').forEach(el => el.addEventListener('click', () => setUserType(el.getAttribute('data-type-pick'))));
 
 function renderPlans() {
-  const el = document.getElementById('plans');
-  if (!plans.length) { el.innerHTML = '<div class="loading">Abhi koi plan available nahi hai.</div>'; return; }
-  el.innerHTML = plans.map(pl => {
-    const feats = [
-      durText(pl.DurationDays) + ' full portal access',
-      pl.MaxSubUsers == null ? 'Unlimited sub users' : pl.MaxSubUsers + ' sub users',
-      pl.MaxCustomers == null ? 'Unlimited customers' : pl.MaxCustomers + ' customers',
-    ];
-    return `<button type="button" class="plan ${selected && selected.PlanID === pl.PlanID ? 'sel' : ''}" onclick="pick(${pl.PlanID})">
-      <span class="tick"></span>
-      <div class="pname">${esc(pl.PlanName)}</div>
-      <div class="price">${inr(pl.Price)}</div>
-      <div class="dur">for ${durText(pl.DurationDays)}</div>
-      ${pl.Description ? `<div class="muted" style="margin-top:8px;">${esc(pl.Description)}</div>` : ''}
-      <ul>${feats.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
-    </button>`;
+  const el = $('#plans');
+  if (!plans.length) { el.innerHTML = '<div style="color:var(--muted);padding:16px;text-align:center;">No active plans available right now.</div>'; return; }
+  const popIdx = plans.length >= 3 ? 1 : -1;
+  el.innerHTML = plans.map((pl, idx) => {
+    const on = selected && selected.PlanID === pl.PlanID;
+    const sub = [
+      durText(pl.DurationDays),
+      pl.MaxSubUsers == null ? 'Unlimited staff' : pl.MaxSubUsers + ' staff',
+      pl.MaxCustomers == null ? 'Unlimited customers' : pl.MaxCustomers + ' customers'
+    ].join(' · ');
+    return `<label class="pick ${on ? 'on' : ''}" data-pick-id="${pl.PlanID}">
+      <input type="radio" name="plan" value="${pl.PlanID}" ${on ? 'checked' : ''}>
+      <span><b>${esc(pl.PlanName)}${idx === popIdx ? ' — Best Value' : ''}</b><small>${esc(sub)}</small></span>
+      <span class="amt">${inr(pl.Price)}</span>
+    </label>`;
   }).join('');
-}
-
-function pick(id) {
-  selected = plans.find(p => p.PlanID === id) || null;
-  document.getElementById('toPay').disabled = !selected;
-  renderPlans();
+  $$('[data-pick-id]').forEach(node => node.addEventListener('click', () => {
+    selected = plans.find(p => p.PlanID === Number(node.getAttribute('data-pick-id'))) || null;
+    $('#toPay').disabled = !selected;
+    renderPlans();
+  }));
 }
 
 function renderPayment() {
-  document.getElementById('payAmount').textContent = inr(selected.Price);
-  document.getElementById('payPlan').textContent = selected.PlanName + ' · ' + durText(selected.DurationDays);
-  document.getElementById('qrBox').innerHTML = payInfo.QrImage
-    ? `<img src="${esc(payInfo.QrImage)}" alt="Payment QR code">`
-    : '<div class="noqr">QR code not available — use the bank details</div>';
+  $('#payAmount').textContent = inr(selected.Price);
+  $('#payPlan').textContent = selected.PlanName + ' (' + durText(selected.DurationDays) + ')';
+  const qrBox = $('#qrBox');
+  if (payInfo.QrImage) {
+    qrBox.classList.add('has-img');
+    qrBox.innerHTML = `<img src="${esc(payInfo.QrImage)}" alt="Payment QR code">`;
+  } else {
+    qrBox.classList.remove('has-img');
+    qrBox.innerHTML = '<div>QR not available — use bank details</div>';
+  }
   const rows = [
-    ['UPI ID', payInfo.UpiID], ['Payee', payInfo.PayeeName],
-    ['Bank', payInfo.BankName], ['Account holder', payInfo.AccountHolder],
-    ['Account no.', payInfo.AccountNumber], ['IFSC', payInfo.IFSC], ['Branch', payInfo.BranchName],
-    ['Support', payInfo.SupportMobile],
+    ['UPI ID', payInfo.UpiID, true], ['Payee', payInfo.PayeeName, false],
+    ['Bank', payInfo.BankName, false], ['Account holder', payInfo.AccountHolder, false],
+    ['Account no.', payInfo.AccountNumber, true], ['IFSC', payInfo.IFSC, true],
+    ['Branch', payInfo.BranchName, false], ['Support', payInfo.SupportMobile, false],
+    ['Amount to Pay', inr(selected.Price), false]
   ].filter(r => r[1]);
-  const copyable = ['UPI ID', 'Account no.', 'IFSC'];
-  document.getElementById('payDetails').innerHTML = rows.length
-    ? rows.map(([k, v]) => `<div class="kv"><span class="k">${k}</span><span class="v">${esc(v)}${copyable.includes(k) ? `<button class="copy" data-copy="${esc(v)}" onclick="copyText(this, this.dataset.copy)">Copy</button>` : ''}</span></div>`).join('')
-    : '<div class="muted">Payment details abhi set nahi hain. Support se contact karein.</div>';
-  const note = document.getElementById('payNote');
-  note.style.display = payInfo.Instructions ? 'block' : 'none';
-  note.textContent = payInfo.Instructions || '';
-}
-
-function copyText(btn, text) {
-  const done = () => { btn.textContent = 'Copied'; setTimeout(() => btn.textContent = 'Copy', 1400); };
-  if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, done);
-  else done();
+  $('#payDetails').innerHTML = rows.map(([k, v, copyable]) =>
+    `<div class="pl"><span>${esc(k)}</span><b${k === 'Amount to Pay' ? ' style="color:var(--teal-dark)"' : ''}>${esc(v)}${copyable ? `<button type="button" class="copy-btn" data-copy="${esc(v)}">Copy</button>` : ''}</b></div>`
+  ).join('');
+  $$('#payDetails .copy-btn').forEach(b => b.addEventListener('click', () => {
+    const txt = b.getAttribute('data-copy');
+    const done = () => { b.textContent = 'Copied'; toast('Copied: ' + txt); setTimeout(() => { b.textContent = 'Copy'; }, 1400); };
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, done); else done();
+  }));
+  const note = $('#payNote');
+  if (payInfo.Instructions) { note.style.display = 'block'; note.textContent = payInfo.Instructions; }
+  else { note.style.display = 'none'; }
 }
 
 function go(step) {
-  if (step >= 2 && !selected) { setMsg('s1msg', 'Pehle plan select karein'); step = 1; }
+  if (step >= 2 && !selected) { $('#s1msg').textContent = 'Please select a plan first.'; $('#s1msg').classList.add('show'); step = 1; }
   if (step === 2) renderPayment();
-  ['s1', 's2', 's3', 's4'].forEach((id, i) => document.getElementById(id).classList.toggle('hidden', i + 1 !== step));
-  document.querySelectorAll('.step').forEach(s => {
-    const n = +s.dataset.s;
-    s.classList.toggle('on', n === step);
-    s.classList.toggle('done', n < step);
+  if (step === 3) {
+    const eid = $('#existingId').value.trim();
+    if (userType === 'existing') {
+      $('#step3Summary').innerHTML = '<b>Existing user</b> · Payment will be linked to: <b>' + esc(eid) + '</b>. Your data and settings remain unchanged.';
+      $('#fMobileLabel').innerHTML = 'Registered Mobile Number * <span class="hint">(your existing login ID)</span>';
+      if (/^\d{10}$/.test(eid) && !$('#fMobile').value) $('#fMobile').value = eid;
+    } else {
+      $('#step3Summary').innerHTML = '<b>New user</b> · A new Admin login will be created on the mobile number below after verification.';
+      $('#fMobileLabel').innerHTML = 'Mobile Number * <span class="hint">(this becomes your login ID)</span>';
+    }
+  }
+  $$('.sub-step').forEach(s => { s.hidden = (+s.getAttribute('data-step') !== step); });
+  $$('.stp').forEach(s => {
+    const i = +s.getAttribute('data-stp');
+    s.classList.toggle('on', i === Math.min(step, 3) && step < 4);
+    s.classList.toggle('done', i < step || step === 4);
+    s.querySelector('.c').textContent = (i < step || step === 4) ? '✓' : i;
   });
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-// ── Screenshot: downscale large photos so uploads stay small ──
+$('#toPay').addEventListener('click', () => {
+  $('#s1msg').classList.remove('show');
+  if (userType === 'existing') {
+    const eid = $('#existingId');
+    if (!setErr(eid, $('#eExistingId'), !/^\d{10}$/.test(eid.value.trim()))) {
+      toast('Please enter your 10-digit registered mobile number.'); eid.focus(); return;
+    }
+  }
+  go(2);
+});
+$('#toStep3').addEventListener('click', () => go(3));
+$$('[data-back]').forEach(b => b.addEventListener('click', () => go(+b.getAttribute('data-back'))));
+
+/* Screenshot upload + downscale */
+const fFile = $('#fFile'), drop = $('#drop');
 function handleFile(file) {
-  setMsg('s3msg', '');
+  $('#s3msg').classList.remove('show');
   if (!file) return;
-  if (!/^image\//.test(file.type)) { setMsg('s3msg', 'Sirf image file (PNG/JPG) upload karein'); return; }
-  if (file.size > 10 * 1024 * 1024) { setMsg('s3msg', 'File 10 MB se chhoti honi chahiye'); return; }
+  if (!/^image\//.test(file.type)) { toast('Please upload an image (PNG/JPG).'); return; }
+  if (file.size > 10 * 1024 * 1024) { toast('File must be smaller than 10 MB.'); return; }
   const reader = new FileReader();
   reader.onload = () => {
     const img = new Image();
@@ -311,85 +455,143 @@ function handleFile(file) {
       const MAX = 1600;
       const scale = Math.min(1, MAX / Math.max(img.width, img.height));
       const c = document.createElement('canvas');
-      c.width = Math.round(img.width * scale);
-      c.height = Math.round(img.height * scale);
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(0, 0, c.width, c.height);
+      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
       ctx.drawImage(img, 0, 0, c.width, c.height);
       screenshot = c.toDataURL('image/jpeg', 0.82);
-      document.getElementById('dropInner').innerHTML = `<img src="${screenshot}" alt="Screenshot preview"><span class="muted">${esc(file.name)} — click to change</span>`;
+      $('#proofImg').src = screenshot;
+      $('#proofName').textContent = file.name + ' · ' + Math.round(file.size / 1024) + ' KB';
+      $('#proofPreview').style.display = 'block';
+      $('#eFile').classList.remove('show');
     };
-    img.onerror = () => setMsg('s3msg', 'Image read nahi ho payi, dusri file try karein');
+    img.onerror = () => toast('Could not read image.');
     img.src = reader.result;
   };
   reader.readAsDataURL(file);
 }
-document.getElementById('fFile').addEventListener('change', e => handleFile(e.target.files[0]));
-const drop = document.getElementById('drop');
+drop.addEventListener('click', () => fFile.click());
+drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fFile.click(); } });
+fFile.addEventListener('change', () => handleFile(fFile.files[0]));
 ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
 ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', e => handleFile(e.dataTransfer.files[0]));
 document.addEventListener('paste', e => {
-  if (document.getElementById('s3').classList.contains('hidden')) return;
+  if ($('[data-step="3"]').hidden) return;
   const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
   if (item) handleFile(item.getAsFile());
 });
+$('#proofRemove').addEventListener('click', () => { fFile.value = ''; screenshot = null; $('#proofPreview').style.display = 'none'; });
 
-async function submitRequest() {
+$('#proofForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('#s3msg').classList.remove('show');
   const body = {
     planId: selected && selected.PlanID,
-    fullName: document.getElementById('fName').value.trim(),
-    mobile: document.getElementById('fMobile').value.replace(/\D/g, ''),
-    email: document.getElementById('fEmail').value.trim(),
-    transactionRef: document.getElementById('fRef').value.trim(),
-    notes: document.getElementById('fNotes').value.trim(),
-    screenshot,
+    fullName: $('#fName').value.trim(),
+    mobile: $('#fMobile').value.replace(/\D/g, ''),
+    email: $('#fEmail').value.trim(),
+    transactionRef: $('#fRef').value.trim(),
+    notes: $('#fNotes').value.trim(),
+    screenshot
   };
-  if (!body.fullName) return setMsg('s3msg', 'Naam likhein');
-  if (!/^\d{10}$/.test(body.mobile)) return setMsg('s3msg', 'Mobile number 10 digit ka hona chahiye');
-  if (!screenshot) return setMsg('s3msg', 'Payment screenshot upload karein');
-  const btn = document.getElementById('btnSubmit');
+  let ok = true;
+  ok = setErr($('#fName'), $('#eName'), !body.fullName) && ok;
+  ok = setErr($('#fMobile'), $('#eMobile'), !/^\d{10}$/.test(body.mobile)) && ok;
+  $('#eFile').classList.toggle('show', !screenshot);
+  if (!screenshot) ok = false;
+  if (!ok) { toast('Please complete the highlighted fields.'); return; }
+
+  const btn = $('#btnSubmit');
   btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Submitting…';
   try {
     const r = await fetch(getApiUrl('/api/subscription/request'), {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
     });
     const data = await r.json().catch(() => ({ success: false, message: 'Server error (' + r.status + ')' }));
-    if (!data.success) { setMsg('s3msg', data.message || 'Submit nahi ho paya'); return; }
-    document.getElementById('ridOut').textContent = '#' + data.requestId;
-    document.getElementById('stMobile').value = body.mobile;
-    document.getElementById('stId').value = data.requestId;
+    if (!data.success) { $('#s3msg').textContent = data.message || 'Submit failed'; $('#s3msg').classList.add('show'); return; }
+    $('#ridOut').textContent = '#' + data.requestId;
+    $('#successNote').textContent = selected.PlanName + ' (' + inr(selected.Price) + ') · ' + body.fullName + ' · ' + body.mobile;
+    $('#stMobile').value = body.mobile;
+    $('#stId').value = data.requestId;
     go(4);
-    document.querySelectorAll('.step').forEach(s => { s.classList.remove('on'); s.classList.add('done'); });
-  } catch (e) {
-    setMsg('s3msg', 'Network error. Dobara try karein.');
+    toast('Request #' + data.requestId + ' submitted!');
+  } catch (err) {
+    $('#s3msg').textContent = 'Network error. Please try again.'; $('#s3msg').classList.add('show');
   } finally {
-    btn.disabled = false; btn.textContent = 'Submit for verification';
+    btn.disabled = false; btn.textContent = 'Submit for Verification';
   }
-}
+});
 
-async function checkStatus() {
-  const mobile = document.getElementById('stMobile').value.replace(/\D/g, '');
-  const id = document.getElementById('stId').value.replace(/\D/g, '');
-  const out = document.getElementById('stOut');
-  if (!/^\d{10}$/.test(mobile) || !id) { out.innerHTML = '<div class="msg err">Mobile aur Request ID dono daalein</div>'; return; }
-  out.innerHTML = '<div class="muted">Checking…</div>';
-  const r = await getJSON(`/api/subscription/request-status?mobile=${mobile}&requestId=${id}`);
-  if (!r.success) { out.innerHTML = `<div class="msg err">${esc(r.message || 'Not found')}</div>`; return; }
-  const d = r.data;
-  const extra = d.Status === 'Approved'
-    ? 'Aapka account ready hai. Login details aapko share kar di gayi hain — <a href="/login.html">Login karein</a>.'
-    : d.Status === 'Rejected' ? 'Payment verify nahi ho paya. Neeche diya reason dekhein ya support se contact karein.'
-    : 'Verification chal raha hai. Thodi der baad check karein.';
-  out.innerHTML = `
-    <div class="kv"><span class="k">Request</span><span class="v">#${esc(d.RequestID)} · ${esc(d.PlanName || '')} · ${inr(d.Amount)}</span></div>
-    <div class="kv"><span class="k">Status</span><span class="v"><span class="status-pill st-${esc(d.Status)}">${esc(d.Status)}</span></span></div>
-    ${d.Remarks ? `<div class="kv"><span class="k">Remarks</span><span class="v">${esc(d.Remarks)}</span></div>` : ''}
-    <p class="muted" style="margin-top:10px;">${extra}</p>`;
-}
+$('#subAgain').addEventListener('click', () => {
+  $('#proofForm').reset(); screenshot = null; $('#proofPreview').style.display = 'none';
+  go(1);
+});
 
-init();
+$('#statusForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('#statusErr').classList.remove('show');
+  const mobile = $('#stMobile').value.replace(/\D/g, '');
+  const id = $('#stId').value.replace(/\D/g, '');
+  if (!/^\d{10}$/.test(mobile) || !id) {
+    $('#statusErr').textContent = 'Please enter both 10-digit mobile number and Request ID.';
+    $('#statusErr').classList.add('show'); return;
+  }
+  const btn = $('#statusBtn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Checking…';
+  try {
+    const r = await getJSON(`/api/subscription/request-status?mobile=${mobile}&requestId=${id}`);
+    if (!r.success) {
+      $('#stOut').classList.remove('show');
+      $('#statusErr').textContent = r.message || 'Not found';
+      $('#statusErr').classList.add('show'); return;
+    }
+    const d = r.data;
+    const isApproved = d.Status === 'Approved', isRejected = d.Status === 'Rejected';
+    const step2Cls = isApproved ? 'done' : isRejected ? 'fail' : 'now';
+    const step3Cls = isApproved ? 'done' : isRejected ? 'fail' : '';
+    $('#stOut').innerHTML = `
+      <div class="status-head">
+        <b style="font-family:'Libre Franklin';color:var(--navy)">#${esc(d.RequestID)} · ${esc(d.PlanName || '')} · ${inr(d.Amount)}</b>
+        <span class="status-pill st-${esc(d.Status)}">${esc(d.Status)}</span>
+      </div>
+      ${d.Remarks ? `<p style="margin-top:8px;font-size:13.5px;color:var(--ink)"><b>Remarks:</b> ${esc(d.Remarks)}</p>` : ''}
+      <div class="timeline">
+        <div class="tl done"><span class="d">✓</span><div><b>Request received</b><small>Payment proof submitted.</small></div></div>
+        <div class="tl ${step2Cls}"><span class="d">${isApproved ? '✓' : isRejected ? '✕' : '2'}</span><div><b>${isApproved ? 'Payment verified' : isRejected ? 'Payment rejected' : 'Verification in progress'}</b><small>${isApproved ? 'Approved by Super Manager.' : isRejected ? 'See remarks above or contact support.' : 'Super Manager is verifying your payment.'}</small></div></div>
+        <div class="tl ${step3Cls}"><span class="d">${isApproved ? '✓' : '3'}</span><div><b>${isApproved ? 'Subscription activated' : 'Activation pending'}</b><small>${isApproved ? 'Your account is active — you can log in now.' : 'Will activate after verification.'}</small></div></div>
+      </div>
+      ${isApproved ? '<div style="margin-top:14px;"><a class="btn btn-p btn-sm" href="/login.html">Go to Login →</a></div>' : ''}
+    `;
+    $('#stOut').classList.add('show');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Check Status';
+  }
+});
+
+(async function init() {
+  if (params.get('renew')) {
+    $('#pageBadge').textContent = 'Renew Subscription';
+    $('#pageTitle').textContent = 'Renew your subscription';
+    $('#pageLead').textContent = 'Choose a plan and pay with your registered mobile number. Verification extends validity on your existing Admin account.';
+  }
+  setUserType(userType);
+  const m = (params.get('mobile') || '').replace(/\D/g, '').slice(0, 10);
+  if (m) { $('#existingId').value = m; $('#fMobile').value = m; $('#stMobile').value = m; }
+
+  const [p, info] = await Promise.all([getJSON('/api/subscription/plans'), getJSON('/api/subscription/payment-info')]);
+  payInfo = (info && info.data) || {};
+  if (!p || !p.success) {
+    $('#plans').innerHTML = '';
+    $('#s1msg').textContent = (p && p.message) || 'Could not load plans. Try again later.';
+    $('#s1msg').classList.add('show');
+    return;
+  }
+  plans = p.data || [];
+  selected = plans[plans.length >= 3 ? 1 : 0] || null;
+  $('#toPay').disabled = !selected;
+  renderPlans();
+})();
+})();
 </script>
 </body>
 </html>

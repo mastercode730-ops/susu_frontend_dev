@@ -7,13 +7,12 @@
 <script src="/js/theme-preload.js"></script>
 <link rel="stylesheet" href="/css/main.css">
 <style>
-.main-panel>.content{margin-top:50px!important;padding-top:24px!important;}
 .stats-grid a{display:block;text-decoration:none;color:inherit;}
-.list-row{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid #eee;}
+.list-row{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid #eef2f7;}
 .list-row:last-child{border-bottom:0;}
 .list-row .main{flex:1;min-width:0;}
-.list-row .t{font-weight:800;color:var(--text);}
-.list-row .s{font-size:.8rem;color:var(--muted);}
+.list-row .t{font-weight:800;color:#10243e;font-size:14.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.list-row .s{font-size:13px;color:#5b6b7c;margin-top:2px;}
 </style>
 </head>
 <body>
@@ -23,18 +22,19 @@
     <div class="col-md-12">
       <div class="card">
         <div class="card-header">
-          <div class="card-title">Overview
-            <button class="btn btn-secondary btn-sm" style="float:right;" onclick="load()">&#8635; Refresh</button>
+          <div class="card-title">
+            <span>Overview</span>
+            <button class="btn btn-secondary btn-sm" onclick="load()"><i class="fas fa-sync-alt fa fa-refresh" style="margin-right:5px;"></i>Refresh</button>
           </div>
         </div>
         <div class="card-body">
           <div class="stats-grid">
-            <a href="/pages/sm/requests.html"><div class="stat-card orange"><span class="stat-icon">&#128176;</span><div class="stat-value" id="sPending">-</div><div class="stat-label">Pending payments</div></div></a>
-            <a href="/pages/sm/admins.html?filter=active"><div class="stat-card"><span class="stat-icon">&#9989;</span><div class="stat-value" id="sActive">-</div><div class="stat-label">Active admins</div></div></a>
-            <a href="/pages/sm/admins.html?filter=expiring"><div class="stat-card purple"><span class="stat-icon">&#9203;</span><div class="stat-value" id="sSoon">-</div><div class="stat-label">Expiring in 7 days</div></div></a>
-            <a href="/pages/sm/admins.html?filter=expired"><div class="stat-card red"><span class="stat-icon">&#9888;</span><div class="stat-value" id="sExpired">-</div><div class="stat-label">Expired</div></div></a>
-            <div class="stat-card blue"><span class="stat-icon">&#128200;</span><div class="stat-value" id="sMonth">-</div><div class="stat-label">Revenue this month</div></div>
-            <div class="stat-card"><span class="stat-icon">&#127974;</span><div class="stat-value" id="sTotal">-</div><div class="stat-label">Revenue total</div></div>
+            <a href="/pages/sm/requests.html"><div class="stat-card orange"><span class="stat-icon"><i class="fas fa-clock fa fa-clock-o"></i></span><div class="stat-value" id="sPending">-</div><div class="stat-label">Pending payments</div></div></a>
+            <a href="/pages/sm/admins.html?filter=active"><div class="stat-card"><span class="stat-icon"><i class="fas fa-check-circle fa fa-check-circle"></i></span><div class="stat-value" id="sActive">-</div><div class="stat-label">Active admins</div></div></a>
+            <a href="/pages/sm/admins.html?filter=expiring"><div class="stat-card purple"><span class="stat-icon"><i class="fas fa-hourglass-half fa fa-hourglass-half"></i></span><div class="stat-value" id="sSoon">-</div><div class="stat-label">Expiring in 7 days</div></div></a>
+            <a href="/pages/sm/admins.html?filter=expired"><div class="stat-card red"><span class="stat-icon"><i class="fas fa-exclamation-triangle fa fa-exclamation-triangle"></i></span><div class="stat-value" id="sExpired">-</div><div class="stat-label">Expired</div></div></a>
+            <div class="stat-card blue"><span class="stat-icon"><i class="fas fa-chart-line fa fa-line-chart"></i></span><div class="stat-value" id="sMonth">-</div><div class="stat-label">Revenue this month</div></div>
+            <div class="stat-card"><span class="stat-icon"><i class="fas fa-university fa fa-bank"></i></span><div class="stat-value" id="sTotal">-</div><div class="stat-label">Revenue total</div></div>
           </div>
         </div>
       </div>
@@ -42,15 +42,15 @@
       <div class="row">
         <div class="col-md-6">
           <div class="card">
-            <div class="card-header"><div class="card-title">Waiting for verification
-              <a href="/pages/sm/requests.html" class="btn btn-success btn-sm" style="float:right;">Open all</a></div></div>
+            <div class="card-header"><div class="card-title"><span>Waiting for verification</span>
+              <a href="/pages/sm/requests.html" class="btn btn-success btn-sm">Open all</a></div></div>
             <div class="card-body" id="pendingList"><div class="loading"><span class="spinner"></span>Loading...</div></div>
           </div>
         </div>
         <div class="col-md-6">
           <div class="card">
-            <div class="card-header"><div class="card-title">Expiring soon
-              <a href="/pages/sm/admins.html?filter=expiring" class="btn btn-secondary btn-sm" style="float:right;">All admins</a></div></div>
+            <div class="card-header"><div class="card-title"><span>Expiring soon</span>
+              <a href="/pages/sm/admins.html?filter=expiring" class="btn btn-secondary btn-sm">All admins</a></div></div>
             <div class="card-body" id="soonList"><div class="loading"><span class="spinner"></span>Loading...</div></div>
           </div>
         </div>
@@ -85,7 +85,7 @@ async function load() {
         <div class="s">${smEsc(r.Mobile)} · ${smEsc(r.PlanName)} · ${smInr(r.Amount)} · ${smDateTime(r.CreatedOn)}</div>
       </div>
       <a class="btn btn-success btn-sm" href="/pages/sm/requests.html?open=${r.RequestID}">Verify</a>
-    </div>`).join('') : '<div class="empty-state">Koi pending payment nahi hai &#127881;</div>';
+    </div>`).join('') : '<div class="empty-state">Koi pending payment nahi hai</div>';
 
   const soon = (a && a.data) || [];
   document.getElementById('soonList').innerHTML = soon.length ? soon.slice(0, 10).map(x => `

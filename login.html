@@ -1,430 +1,1367 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Susu9 - Login</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="SUSU9 Game Management Platform. Log in or complete your subscription payment here.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310243e'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='white' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2314b8a6'/%3E%3C/svg%3E">
+<title>SUSU9 — Game Management Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Noto+Sans:wght@400;500&display=swap');
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  :root {
-    --green: #128c7e; --green-dark: #075e54;
-    --bg: #f4f6f9; --card: #ffffff; --border: #dee2e6;
-    --text: #212529; --muted: #6c757d; --error: #dc3545;
-  }
-  body { font-family: 'Noto Sans', sans-serif; background: var(--bg); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
-  .bg-grid { position: fixed; inset: 0; z-index: 0; background-image: linear-gradient(rgba(18,140,126,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(18,140,126,0.06) 1px, transparent 1px); background-size: 40px 40px; }
-  .glow { position: fixed; width: 500px; height: 500px; border-radius: 50%; background: radial-gradient(circle, rgba(18,140,126,0.08) 0%, transparent 70%); top: -100px; left: -100px; animation: float 8s ease-in-out infinite; }
-  .glow2 { position: fixed; width: 400px; height: 400px; border-radius: 50%; background: radial-gradient(circle, rgba(18,140,126,0.06) 0%, transparent 70%); bottom: -80px; right: -80px; animation: float 10s ease-in-out infinite reverse; }
-  @keyframes float { 0%, 100% { transform: translate(0,0); } 50% { transform: translate(30px,30px); } }
-  .login-box { position: relative; z-index: 1; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 40px 40px 32px; width: 100%; max-width: 420px; box-shadow: 0 0 0 1px rgba(18,140,126,0.06), 0 4px 6px -1px rgba(0,0,0,0.06), 0 16px 48px rgba(0,0,0,0.1); animation: slideUp 0.5s ease; }
-  .login-footer { text-align: center; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 0.7rem; color: var(--muted); letter-spacing: 0.5px; }
-  @keyframes slideUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
-  .logo-wrap { text-align: center; margin-bottom: 24px; }
-  .logo { font-family: 'Rajdhani', sans-serif; font-size: 2.8rem; font-weight: 700; color: var(--green); letter-spacing: 4px; display: block; line-height: 1; }
-  .logo-icon { font-size: 2.2rem; display: block; margin-bottom: 4px; }
-  .logo-sub { font-size: 0.72rem; color: var(--muted); letter-spacing: 3px; text-transform: uppercase; margin-top: 6px; display: block; }
-  .divider { height: 1px; background: linear-gradient(90deg, transparent, var(--border), transparent); margin: 4px 0 20px; }
-  .tabs { display: flex; margin: 0 0 24px; background: #f1f3f5; border-radius: 10px; padding: 4px; border: 1px solid var(--border); }
-  .tab-btn { flex: 1; background: transparent; border: none; color: var(--muted); padding: 9px 0; border-radius: 7px; font-family: 'Rajdhani', sans-serif; font-size: 0.95rem; font-weight: 600; letter-spacing: 1px; cursor: pointer; transition: all 0.2s; }
-  .tab-btn.active { background: var(--green); color: #fff; }
-  .tab-content { display: none; }
-  .tab-content.active { display: block; }
-  .form-group { margin-bottom: 18px; }
-  label { display: block; color: var(--muted); font-size: 0.72rem; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 7px; }
-  input { width: 100%; background: #f8f9fa; border: 1px solid var(--border); border-radius: 8px; padding: 13px 16px; color: var(--text); font-family: 'Noto Sans', sans-serif; font-size: 1rem; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
-  input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(18,140,126,0.1); }
-  input::placeholder { color: #adb5bd; }
-  .btn-login { width: 100%; background: var(--green); color: #fff; border: none; border-radius: 8px; padding: 14px; font-family: 'Rajdhani', sans-serif; font-size: 1.1rem; font-weight: 700; letter-spacing: 2px; cursor: pointer; margin-top: 4px; transition: all 0.2s; }
-  .btn-login:hover { background: var(--green-dark); box-shadow: 0 4px 20px rgba(18,140,126,0.25); }
-  .btn-login:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; }
-  .error-msg { display: none; background: rgba(220,53,69,0.08); border: 1px solid var(--error); border-radius: 8px; padding: 11px 16px; color: var(--error); font-size: 0.85rem; margin-top: 14px; text-align: center; }
-  .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 8px; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  /* ── Bottom links: Change Password / New User ── */
-  .link-row { display: flex; justify-content: space-between; margin-top: 16px; }
-  .link-btn { background: none; border: none; color: var(--green); font-size: 0.8rem; font-weight: 600; cursor: pointer; padding: 4px 0; }
-  .link-btn:hover { text-decoration: underline; }
-
-  /* ── Modal ── */
-  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
-  .modal-bg.show { display: flex; }
-  .modal-box { background: var(--card); border-radius: 16px; width: 100%; max-width: 400px; padding: 28px 28px 24px; box-shadow: 0 16px 48px rgba(0,0,0,0.2); }
-  .modal-title { font-family: 'Rajdhani', sans-serif; font-size: 1.3rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
-  .modal-sub { font-size: 0.78rem; color: var(--muted); margin-bottom: 18px; }
-  .modal-close { float: right; background: none; border: none; font-size: 1.3rem; color: var(--muted); cursor: pointer; line-height: 1; }
-  .info-msg { display: none; background: rgba(253,126,20,0.08); border: 1px solid #fd7e14; border-radius: 8px; padding: 11px 16px; color: #8a4500; font-size: 0.85rem; margin-bottom: 16px; text-align: center; line-height: 1.45; }
-  .info-msg a, .error-msg a { color: inherit; font-weight: 700; }
-  .subscribe-cta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; padding: 14px 16px; border-radius: 12px; background: linear-gradient(135deg, rgba(18,140,126,0.08), rgba(18,140,126,0.02)); border: 1px dashed var(--green); text-decoration: none; color: var(--text); transition: background 0.2s; }
-  .subscribe-cta:hover { background: rgba(18,140,126,0.12); }
-  .subscribe-cta b { display: block; font-family: 'Rajdhani', sans-serif; font-size: 1.05rem; color: var(--green-dark); letter-spacing: .5px; }
-  .subscribe-cta span { font-size: 0.75rem; color: var(--muted); }
-  .subscribe-cta .arrow { font-size: 1.3rem; color: var(--green); font-weight: 700; }
-  .tab-btn { font-size: 0.88rem; }
-  .success-msg { display: none; background: rgba(18,140,126,0.08); border: 1px solid var(--green); border-radius: 8px; padding: 11px 16px; color: var(--green-dark); font-size: 0.85rem; margin-top: 14px; text-align: center; }
+:root{
+  --navy:#10243e; --navy2:#17345c; --ink:#1c2b3a; --muted:#5b6b7c; --faint:#8494a7;
+  --bg:#f4f7fb; --card:#ffffff; --line:#dbe3ec; --line2:#c3d0de;
+  --teal:#0e7c6b; --teal-dark:#0a6355; --teal-soft:#e6f4f1;
+  --amber:#b45309; --amber-soft:#fdf3e3; --red:#c0392b; --red-soft:#fdecea;
+  --r:14px; --shadow:0 10px 34px rgba(16,36,62,.10); --shadow-sm:0 2px 10px rgba(16,36,62,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:"Public Sans",system-ui,-apple-system,sans-serif;font-size:16.5px;line-height:1.6;overflow-x:hidden}
+h1,h2,h3,h4{font-family:"Libre Franklin","Public Sans",sans-serif;line-height:1.18;color:var(--navy);letter-spacing:-.01em}
+a{color:var(--teal-dark);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font-family:inherit;cursor:pointer}
+img{max-width:100%}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+section{padding:72px 0}
+.sec-head{max-width:680px;margin-bottom:40px}
+.sec-head.center{margin-left:auto;margin-right:auto;text-align:center}
+.sec-head h2{font-size:clamp(28px,4vw,38px);font-weight:800;margin-bottom:10px}
+.sec-head p{color:var(--muted);font-size:17px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:13px 26px;border-radius:10px;border:1.5px solid transparent;
+  font-weight:700;font-size:15.5px;transition:background .18s,border-color .18s,color .18s;text-align:center}
+.btn:hover{text-decoration:none}
+.btn-p{background:var(--teal);color:#fff}
+.btn-p:hover{background:var(--teal-dark)}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-navy:hover{background:var(--navy2)}
+.btn-g{background:#fff;border-color:var(--line2);color:var(--navy)}
+.btn-g:hover{border-color:var(--navy)}
+.btn-sm{min-height:44px;padding:9px 18px;font-size:14.5px}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.btn-block{width:100%}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* ---------- header ---------- */
+header.site{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;gap:28px;height:68px}
+.logo{display:flex;align-items:center;gap:11px;color:var(--navy)}
+.logo:hover{text-decoration:none}
+.logo-mark{width:40px;height:40px;border-radius:10px;background:var(--navy);display:grid;place-items:center;flex:none}
+.logo-mark svg{width:24px;height:24px}
+.logo b{font-family:"Libre Franklin";font-size:23px;font-weight:800;letter-spacing:.06em;display:block;line-height:1}
+.logo b i{font-style:normal;color:var(--teal)}
+.logo small{display:block;font-size:9.5px;letter-spacing:.24em;color:var(--faint);font-weight:700;margin-top:3px}
+.nav-links{display:flex;gap:26px;margin-left:auto}
+.nav-links a{color:var(--muted);font-weight:600;font-size:15px;padding:8px 2px}
+.nav-links a:hover{color:var(--navy);text-decoration:none}
+.nav-cta{display:flex;gap:10px}
+.burger{display:none;margin-left:auto;background:#fff;border:1.5px solid var(--line2);border-radius:10px;width:46px;height:46px;color:var(--navy);font-size:20px}
+/* ---------- hero ---------- */
+.hero{background:linear-gradient(180deg,#eaf0f7 0%,var(--bg) 100%);border-bottom:1px solid var(--line);padding:56px 0 64px}
+.hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:48px;align-items:start}
+.badge{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line2);border-radius:99px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--navy)}
+.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--teal)}
+.hero h1{font-size:clamp(34px,4.8vw,52px);font-weight:800;margin:20px 0 14px}
+.hero h1 .hl{color:var(--teal-dark)}
+.hero .sub{color:var(--muted);font-size:18px;max-width:560px}
+.paths{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:32px 0 24px}
+.path{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow-sm)}
+.path.new{border-color:var(--teal);background:var(--teal-soft)}
+.path .who{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.path.new .who{color:var(--teal-dark)}
+.path h3{font-size:19px;margin:6px 0 6px}
+.path p{color:var(--muted);font-size:14.5px;margin-bottom:16px}
+.path .btn{width:100%}
+.path .btn+.btn{margin-top:10px}
+.trust-row{display:flex;flex-wrap:wrap;gap:10px 26px;color:var(--muted);font-size:14.5px;font-weight:600}
+.trust-row span{display:inline-flex;align-items:center;gap:7px}
+.trust-row svg{width:17px;height:17px;stroke:var(--teal);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* ---------- login card ---------- */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:30px;box-shadow:var(--shadow)}
+.login-card{scroll-margin-top:88px}
+.login-card h2{font-size:24px;font-weight:800}
+.login-card .sub{color:var(--muted);font-size:15px;margin:6px 0 20px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:22px}
+.tab{min-height:48px;border:none;border-radius:9px;background:transparent;color:var(--muted);font-weight:700;font-size:15px;transition:.18s}
+.tab.on{background:var(--navy);color:#fff}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:14px;font-weight:700;color:var(--navy);margin-bottom:7px}
+.field .hint{font-weight:500;color:var(--faint);font-size:13px}
+.inp{width:100%;min-height:54px;background:#fff;border:1.5px solid var(--line2);border-radius:10px;color:var(--ink);
+  padding:13px 15px;font-size:16px;font-family:inherit;transition:border-color .18s,box-shadow .18s;outline:none}
+textarea.inp{min-height:78px;resize:vertical}
+.inp:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,124,107,.15)}
+.inp::placeholder{color:var(--faint)}
+.inp.err{border-color:var(--red);box-shadow:0 0 0 3px rgba(192,57,43,.12)}
+.err-msg{display:none;color:var(--red);font-size:13.5px;font-weight:600;margin-top:6px}
+.err-msg.show{display:block}
+.pw-wrap{position:relative}
+.pw-wrap .inp{padding-right:76px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:42px;padding:0 12px;border:none;background:none;color:var(--teal-dark);font-weight:700;font-size:13.5px;border-radius:8px}
+.eye:hover{background:var(--teal-soft)}
+.alert-box{display:none;border-radius:10px;padding:12px 15px;font-size:14px;font-weight:600;margin-bottom:16px;line-height:1.45}
+.alert-box.show{display:block}
+.alert-box.err{background:var(--red-soft);border:1px solid #f2b8b5;color:var(--red)}
+.alert-box.warn{background:var(--amber-soft);border:1px solid #f0dcb8;color:#7c4a12}
+.alert-box.ok{background:var(--teal-soft);border:1px solid #bfe0d8;color:var(--teal-dark)}
+.alert-box a{color:inherit;text-decoration:underline;font-weight:800}
+.login-links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px}
+.login-links button,.login-links a{background:none;border:none;color:var(--teal-dark);font-weight:700;font-size:14.5px;padding:8px 2px;min-height:40px;display:inline-flex;align-items:center}
+.forgot-note{margin-top:14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 15px;font-size:14px;color:var(--muted)}
+.forgot-note b{color:var(--navy)}
+.activation-note{margin-top:16px;background:var(--amber-soft);border:1px solid #f0dcb8;border-radius:10px;padding:12px 15px;font-size:14px;color:#7c4a12}
+.activation-note b{color:var(--navy)}
+.user-type{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:18px}
+.type-pick{border:1.5px solid var(--line2);border-radius:12px;padding:16px;cursor:pointer;background:#fff;transition:.18s;display:block}
+.type-pick:hover{border-color:var(--teal)}
+.type-pick.on{border-color:var(--teal);background:var(--teal-soft);box-shadow:0 0 0 1px var(--teal)}
+.type-pick input{accent-color:var(--teal);width:19px;height:19px;margin-bottom:8px}
+.type-pick b{font-family:"Libre Franklin";font-size:15.5px;color:var(--navy);display:block}
+.type-pick small{color:var(--muted);font-size:13.5px;line-height:1.45;display:block;margin-top:3px}
+.type-note{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 15px;font-size:14px;color:var(--muted);margin-bottom:18px}
+.type-note b{color:var(--navy)}
+/* ---------- notice strip ---------- */
+.strip{background:var(--navy);color:#dbe6f2;padding:20px 0}
+.strip .wrap{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.strip svg{width:24px;height:24px;stroke:#5fd3bd;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.strip p{font-size:15.5px;flex:1;min-width:240px}
+.strip b{color:#fff}
+/* ---------- steps ---------- */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:var(--shadow-sm)}
+.step .num{width:38px;height:38px;border-radius:50%;background:var(--teal-soft);color:var(--teal-dark);font-family:"Libre Franklin";font-weight:800;font-size:17px;display:grid;place-items:center;margin-bottom:14px}
+.step h3{font-size:17px;margin-bottom:6px}
+.step p{color:var(--muted);font-size:14.5px}
+/* ---------- pricing ---------- */
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;align-items:stretch}
+.plan{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:30px 28px;display:flex;flex-direction:column;position:relative;box-shadow:var(--shadow-sm)}
+.plan.pop{border-color:var(--teal);box-shadow:0 14px 38px rgba(14,124,107,.16)}
+.pop-badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--teal);color:#fff;font-weight:800;font-size:12px;letter-spacing:.1em;padding:6px 16px;border-radius:99px;white-space:nowrap}
+.plan .pname{font-family:"Libre Franklin";font-weight:800;font-size:16px;color:var(--navy)}
+.plan .pdur{color:var(--muted);font-size:14px}
+.plan .price{font-family:"Libre Franklin";font-size:40px;font-weight:800;color:var(--navy);margin:16px 0 2px;line-height:1}
+.plan .price small{font-size:15px;color:var(--muted);font-weight:600}
+.plan .per{color:var(--teal-dark);font-weight:700;font-size:14.5px;min-height:22px}
+.plan .save{color:var(--amber)}
+.plan ul{list-style:none;margin:20px 0 26px;display:grid;gap:10px;color:var(--muted);font-size:15px;flex:1;border-top:1px solid var(--line);padding-top:20px}
+.plan li{display:flex;gap:10px;align-items:flex-start}
+.plan li svg{width:18px;height:18px;stroke:var(--teal);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none;margin-top:3px}
+.pricing-note{text-align:center;color:var(--muted);font-size:14.5px;margin-top:24px}
+.loading-box{text-align:center;padding:32px;color:var(--muted);grid-column:1/-1}
+/* ---------- subscribe ---------- */
+.split{display:grid;grid-template-columns:.92fr 1.08fr;gap:44px;align-items:start}
+.after-list{display:grid;gap:14px;margin-top:28px}
+.after{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;box-shadow:var(--shadow-sm)}
+.after h3{font-size:16.5px;margin-bottom:4px}
+.after p{color:var(--muted);font-size:15px}
+.stepper{display:flex;align-items:center;margin-bottom:26px}
+.stp{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px;color:var(--faint)}
+.stp .c{width:34px;height:34px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;font-size:14px;flex:none;background:#fff}
+.stp.on{color:var(--teal-dark)} .stp.on .c{border-color:var(--teal);color:var(--teal-dark)}
+.stp.done{color:var(--navy)} .stp.done .c{background:var(--teal);border-color:var(--teal);color:#fff}
+.stp-line{flex:1;height:2px;background:var(--line);margin:0 12px;min-width:16px}
+.plan-pick{display:grid;gap:11px}
+.pick{display:flex;align-items:center;gap:14px;border:1.5px solid var(--line2);border-radius:12px;padding:16px 18px;cursor:pointer;background:#fff;transition:.18s;min-height:68px}
+.pick:hover{border-color:var(--teal)}
+.pick.on{border-color:var(--teal);background:var(--teal-soft);box-shadow:0 0 0 1px var(--teal)}
+.pick input{accent-color:var(--teal);width:20px;height:20px;flex:none}
+.pick b{font-family:"Libre Franklin";font-size:16px;color:var(--navy);display:block}
+.pick small{color:var(--muted);font-size:13.5px}
+.pick .amt{margin-left:auto;font-family:"Libre Franklin";font-weight:800;font-size:19px;color:var(--navy);white-space:nowrap}
+.pay-grid{display:grid;grid-template-columns:200px 1fr;gap:22px;align-items:start}
+.qr{border:2px dashed var(--line2);border-radius:14px;aspect-ratio:1;display:grid;place-items:center;text-align:center;padding:12px;color:var(--faint);font-size:13px;background:var(--bg);overflow:hidden}
+.qr.has-img{border-style:solid;border-color:var(--line);background:#fff;padding:8px}
+.qr img{width:100%;height:100%;object-fit:contain;border-radius:8px;display:block}
+.qr svg{width:56px;height:56px;stroke:var(--faint);fill:none;stroke-width:1.6;margin:0 auto 8px}
+.pay-lines{display:grid;gap:2px;font-size:15px}
+.pay-lines .pl{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px dashed var(--line);padding:10px 0}
+.pay-lines .pl:last-child{border-bottom:none}
+.pay-lines span{color:var(--muted)} .pay-lines b{color:var(--navy);text-align:right;word-break:break-all}
+.copy-btn{background:var(--teal-soft);border:1px solid #bfe0d8;color:var(--teal-dark);border-radius:8px;padding:5px 12px;font-size:12.5px;font-weight:800;min-height:34px;margin-left:8px}
+.pay-note{margin-top:14px;background:var(--teal-soft);border:1px solid #bfe0d8;border-radius:10px;padding:12px 15px;font-size:14px;color:var(--ink);white-space:pre-line;display:none}
+.drop{border:2px dashed var(--line2);border-radius:12px;padding:28px 20px;text-align:center;color:var(--muted);cursor:pointer;transition:.18s;background:var(--bg)}
+.drop:hover,.drop.over{border-color:var(--teal);color:var(--teal-dark)}
+.drop b{color:var(--navy)}
+#proofPreview{display:none;margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#proofPreview img{display:block;width:100%;max-height:240px;object-fit:contain;background:#0b1522}
+#proofPreview .fname{padding:10px 14px;font-size:13.5px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.step-nav{display:flex;gap:12px;margin-top:26px}
+.step-nav .btn{flex:1}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.success-box{text-align:center;padding:10px 4px}
+.success-box .tick{width:70px;height:70px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);border:2px solid var(--teal)}
+.success-box .tick svg{width:32px;height:32px;stroke:var(--teal-dark);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.req-id{display:inline-block;font-family:"Libre Franklin";font-weight:800;letter-spacing:.06em;background:var(--bg);border:1.5px dashed var(--line2);border-radius:10px;padding:10px 20px;margin:14px 0 8px;color:var(--navy);font-size:22px}
+/* ---------- features / roles ---------- */
+.feature-list{display:grid;grid-template-columns:1fr 1fr;gap:0 44px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 32px;box-shadow:var(--shadow-sm)}
+.feature{display:flex;gap:16px;padding:22px 0;border-bottom:1px solid var(--line)}
+.feature:nth-last-child(-n+2){border-bottom:none}
+.feature .ic{width:46px;height:46px;border-radius:11px;background:var(--teal-soft);display:grid;place-items:center;flex:none}
+.feature .ic svg{width:23px;height:23px;stroke:var(--teal-dark);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.feature h3{font-size:17px;margin-bottom:4px}
+.feature p{color:var(--muted);font-size:15px}
+.roles{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.role-row{display:grid;grid-template-columns:210px 250px 1fr;gap:22px;padding:24px 30px;border-bottom:1px solid var(--line);align-items:start}
+.role-row:last-child{border-bottom:none}
+.role-row .rname{font-family:"Libre Franklin";font-weight:800;font-size:18px;color:var(--navy)}
+.role-row .rname small{display:block;font-family:"Public Sans";font-weight:600;font-size:13px;color:var(--faint);margin-top:2px}
+.role-row .rlogin{color:var(--muted);font-size:15px}
+.role-row .rlogin b{color:var(--navy)}
+.role-row ul{list-style:none;display:grid;gap:6px;color:var(--muted);font-size:15px}
+.role-row li{display:flex;gap:9px}
+.role-row li svg{width:17px;height:17px;stroke:var(--teal);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none;margin-top:4px}
+/* ---------- status / faq / cta / footer ---------- */
+.status-out{display:none;margin-top:22px;border:1px solid var(--line);border-radius:12px;padding:20px;background:var(--bg)}
+.status-out.show{display:block}
+.status-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.status-pill{display:inline-block;padding:4px 12px;border-radius:99px;font-weight:800;font-size:12.5px}
+.st-Pending{background:var(--amber-soft);color:var(--amber)}
+.st-Approved{background:var(--teal-soft);color:var(--teal-dark)}
+.st-Rejected{background:var(--red-soft);color:var(--red)}
+.timeline{margin-top:16px}
+.tl{display:flex;gap:13px;position:relative;padding-bottom:20px}
+.tl::before{content:"";position:absolute;left:11px;top:26px;bottom:0;width:2px;background:var(--line2)}
+.tl:last-child{padding-bottom:0}.tl:last-child::before{display:none}
+.tl .d{width:24px;height:24px;border-radius:50%;border:2px solid var(--line2);flex:none;display:grid;place-items:center;font-size:11px;font-weight:800;background:#fff;z-index:1;color:var(--faint)}
+.tl.done .d{background:var(--teal);border-color:var(--teal);color:#fff}
+.tl.now .d{border-color:var(--amber);color:var(--amber)}
+.tl.fail .d{background:var(--red);border-color:var(--red);color:#fff}
+.tl b{display:block;font-size:15px;color:var(--navy)}.tl small{color:var(--muted)}
+.faq{max-width:820px;margin:0 auto;display:grid;gap:12px}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.faq summary{cursor:pointer;padding:19px 22px;font-family:"Libre Franklin";font-weight:700;font-size:16.5px;color:var(--navy);list-style:none;display:flex;justify-content:space-between;gap:14px;min-height:58px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--teal-dark);font-size:24px;line-height:1;flex:none}
+.faq details[open] summary::after{content:"–"}
+.faq .a{padding:0 22px 20px;color:var(--muted)}
+.cta{background:var(--navy);border-radius:20px;padding:52px 34px;text-align:center}
+.cta h2{color:#fff;font-size:clamp(26px,3.6vw,36px);font-weight:800;margin-bottom:12px}
+.cta p{color:#b9c9da;max-width:560px;margin:0 auto 30px}
+.cta .row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.cta .btn-g{background:transparent;color:#fff;border-color:#47617f}
+.cta .btn-g:hover{border-color:#fff}
+footer{background:#fff;border-top:1px solid var(--line);padding:52px 0 34px;margin-top:8px}
+.foot{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:34px}
+.foot h4{font-size:14px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px;color:var(--faint)}
+.foot a,.foot span,.foot button.linklike{display:block;color:var(--muted);font-size:15px;padding:4px 0;background:none;border:none;text-align:left}
+.foot a:hover,.foot button.linklike:hover{color:var(--teal-dark);text-decoration:underline}
+.foot-bot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:38px;padding-top:22px;color:var(--faint);font-size:13.5px}
+/* ---------- modal / toast / mobile bar ---------- */
+.modal{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:18px;background:rgba(10,24,40,.55)}
+.modal.open{display:grid}
+.modal-card{width:100%;max-width:460px;background:#fff;border-radius:18px;padding:30px;box-shadow:var(--shadow);max-height:92vh;overflow:auto}
+.modal-card .x{float:right;background:#fff;border:1.5px solid var(--line2);color:var(--muted);width:42px;height:42px;border-radius:10px;font-size:16px}
+.modal-card h3{font-size:21px;font-weight:800;margin-bottom:6px}
+.modal-card .msub{color:var(--muted);font-size:15px;margin-bottom:18px}
+.modal-card .legal{color:var(--muted);font-size:15px;display:grid;gap:12px}
+.pw-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px;margin-bottom:18px}
+.pw-tab{min-height:40px;border:none;border-radius:7px;background:transparent;color:var(--muted);font-weight:700;font-size:14px}
+.pw-tab.on{background:var(--navy);color:#fff}
+#toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),0px));transform:translate(-50%,90px);z-index:120;
+  background:var(--navy);color:#fff;border-radius:12px;padding:14px 22px;font-weight:600;box-shadow:var(--shadow);transition:transform .32s;max-width:92vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+.mobile-bar{display:none}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#toast{transition:none}}
+@media(max-width:960px){
+  .hero-grid,.split{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  .plans{grid-template-columns:1fr;max-width:520px;margin:0 auto}
+  .plan.pop{order:-1}
+  .feature-list{grid-template-columns:1fr}
+  .feature:nth-last-child(-n+2){border-bottom:1px solid var(--line)}
+  .feature:last-child{border-bottom:none}
+  .role-row{grid-template-columns:1fr;gap:8px;padding:22px}
+  .foot{grid-template-columns:1fr 1fr}
+  .nav-links{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;gap:2px;background:#fff;padding:14px 22px 18px;border-bottom:1px solid var(--line);box-shadow:var(--shadow-sm)}
+  .nav-links.open{display:flex}
+  .nav-links a{padding:12px 2px;font-size:16px}
+  .burger{display:block}.nav-cta{display:none}
+}
+@media(max-width:760px){
+  body{padding-bottom:calc(74px + max(env(safe-area-inset-bottom,0px),0px))}
+  .mobile-bar{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:80;
+    background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border-top:1px solid var(--line);
+    padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px),0px))}
+  .mobile-bar .btn{min-height:54px;font-size:15px;padding:12px 8px}
+  #toast{bottom:calc(96px + max(env(safe-area-inset-bottom,0px),0px))}
+}
+@media(max-width:600px){
+  section{padding:54px 0}
+  .hero{padding:40px 0 48px}
+  .paths,.steps,.f2,.user-type{grid-template-columns:1fr}
+  .pay-grid{grid-template-columns:1fr}.qr{max-width:220px;margin:0 auto;width:100%}
+  .panel{padding:24px 20px}
+  .feature-list{padding:8px 22px}
+  .stp span.lbl{display:none}
+  .foot{grid-template-columns:1fr}
+  .step-nav{flex-direction:column-reverse}
+  .cta{padding:40px 22px}
+  .cta .btn{width:100%}
+}
 </style>
 </head>
 <body>
-<div class="bg-grid"></div>
-<div class="glow"></div>
-<div class="glow2"></div>
-<div class="login-box">
-  <div class="logo-wrap">
-    <span class="logo-icon">🎯</span>
-    <span class="logo">SUSU9</span>
-    <span class="logo-sub">Game Management Platform</span>
-  </div>
-  <div class="divider"></div>
-  <div class="info-msg" id="sessionMsg"></div>
-  <div class="tabs">
-    <button class="tab-btn active" data-tab="user" onclick="switchTab('user')">Admin</button>
-    <button class="tab-btn" data-tab="subuser" onclick="switchTab('subuser')">Staff</button>
-    <button class="tab-btn" data-tab="sm" onclick="switchTab('sm')">Manager</button>
-  </div>
 
-  <!-- Normal User -->
-  <div class="tab-content active" id="tab-user">
-    <div class="form-group">
-      <label>Mobile Number</label>
-      <input type="text" id="mobile" placeholder="10 digit mobile number" maxlength="10">
+<header class="site">
+  <div class="wrap nav-in">
+    <a class="logo" href="#top" aria-label="SUSU9 home">
+      <span class="logo-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="19" fill="none" stroke="#fff" stroke-width="7"/><circle cx="32" cy="32" r="6" fill="#14b8a6"/></svg></span>
+      <span><b>SUSU<i>9</i></b><small>GAME MANAGEMENT</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="#how">How Subscription Works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#features">Features</a>
+      <a href="#faq">FAQ</a>
+      <a href="#support">Support</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-g btn-sm" href="#login">Login</a>
+      <a class="btn btn-p btn-sm" href="#subscribe">Pay Subscription</a>
     </div>
-    <div class="form-group">
-      <label>Password</label>
-      <input type="password" id="password" placeholder="Enter password">
-    </div>
-    <button class="btn-login" id="btnLogin" onclick="doLogin()">LOGIN</button>
-    <div class="error-msg" id="loginError"></div>
-    <div class="link-row">
-      <button class="link-btn" onclick="openModal('cp-user')">Change Password</button>
-      <a class="link-btn" href="/subscribe.html" style="text-decoration:none;">New User? Subscribe</a>
-    </div>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">☰</button>
   </div>
+</header>
 
-  <!-- SubUser / Staff -->
-  <div class="tab-content" id="tab-subuser">
-    <div class="form-group">
-      <label>Staff / Sub User ID</label>
-      <input type="text" id="subUserID" placeholder="Enter SubUser ID" autocomplete="off">
-    </div>
-    <div class="form-group">
-      <label>Password</label>
-      <input type="password" id="subPassword" placeholder="Enter password">
-    </div>
-    <button class="btn-login" id="btnSubLogin" onclick="doSubLogin()">STAFF LOGIN</button>
-    <div class="error-msg" id="subLoginError"></div>
-    <div class="link-row">
-      <button class="link-btn" onclick="openModal('cp-sub')">Change Password</button>
-      <span></span>
-    </div>
-  </div>
-  <!-- Super Manager -->
-  <div class="tab-content" id="tab-sm">
-    <div class="form-group">
-      <label>Mobile Number</label>
-      <input type="text" id="smMobile" placeholder="10 digit mobile number" maxlength="10">
-    </div>
-    <div class="form-group">
-      <label>Password</label>
-      <input type="password" id="smPassword" placeholder="Enter password">
-    </div>
-    <button class="btn-login" id="btnSmLogin" onclick="doSmLogin()">SUPER MANAGER LOGIN</button>
-    <div class="error-msg" id="smLoginError"></div>
-  </div>
+<!-- ================= HERO : two clear paths + login ================= -->
+<div class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="badge">SUSU9 Subscription Portal</span>
+      <h1>Manage your game business from <span class="hl">one simple dashboard.</span></h1>
+      <p class="sub">SUSU9 helps you manage your team, daily work and reports in one place. All users — new and existing — can log in or activate their subscription below.</p>
 
-  <a class="subscribe-cta" href="/subscribe.html">
-    <div><b>Get a Subscription</b><span>Plan chunein, payment karein aur apna Admin account paayein</span></div>
-    <div class="arrow">&rarr;</div>
-  </a>
-  <div class="login-footer">© 2025 Susu9 &nbsp;·&nbsp; Secure Login</div>
-</div>
+      <div class="paths">
+        <div class="path">
+          <span class="who">Existing User</span>
+          <h3>I already have an account</h3>
+          <p>Complete your <b>subscription payment or renewal</b> to continue using your account without interruption. Your data and settings remain the same.</p>
+          <a class="btn btn-p" href="#subscribe" data-user-type="existing">Pay Subscription / Renew</a>
+          <a class="btn btn-g" href="#login">Login to Your Account</a>
+        </div>
+        <div class="path new">
+          <span class="who">New User</span>
+          <h3>I want a new account</h3>
+          <p>Choose a subscription plan, make the payment, and get your new Admin account after verification.</p>
+          <a class="btn btn-navy" href="#pricing" data-user-type="new">See Plans &amp; Subscribe</a>
+        </div>
+      </div>
 
-<!-- Change Password Modal — User -->
-<div class="modal-bg" id="modal-cp-user">
-  <div class="modal-box">
-    <button class="modal-close" onclick="closeModal('cp-user')">&times;</button>
-    <div class="modal-title">Change Password</div>
-    <div class="modal-sub">User account ke liye — mobile number aur current password se verify karein</div>
-    <div class="form-group">
-      <label>Mobile Number</label>
-      <input type="text" id="cpu-mobile" placeholder="10 digit mobile number" maxlength="10">
+      <div class="trust-row">
+        <span><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg> Secure role-based login</span>
+        <span><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg> Works on mobile &amp; computer</span>
+        <span><svg viewBox="0 0 24 24"><path d="M4 13a8 8 0 0116 0"/><rect x="2.5" y="13" width="4" height="7" rx="2"/><rect x="17.5" y="13" width="4" height="7" rx="2"/><path d="M19.5 20a3 3 0 01-3 2h-2"/></svg> Support when you need help</span>
+      </div>
     </div>
-    <div class="form-group">
-      <label>Current Password</label>
-      <input type="password" id="cpu-current" placeholder="Current password">
+
+    <!-- LOGIN -->
+    <div class="panel login-card" id="login">
+      <h2>Welcome back</h2>
+      <p class="sub">Select your role and log in with your existing details.</p>
+      <div class="alert-box warn" id="sessionMsg"></div>
+      <div class="tabs" role="tablist" aria-label="Select your role">
+        <button class="tab on" data-role="admin" role="tab" aria-selected="true">Admin</button>
+        <button class="tab" data-role="staff" role="tab" aria-selected="false">Staff</button>
+        <button class="tab" data-role="manager" role="tab" aria-selected="false">Manager</button>
+      </div>
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="loginId" id="loginIdLabel">Mobile Number</label>
+          <input class="inp" id="loginId" placeholder="Enter your 10-digit mobile number" inputmode="numeric" maxlength="10" autocomplete="username">
+          <div class="err-msg" id="eLoginId">Please enter your mobile number.</div>
+        </div>
+        <div class="field">
+          <label for="loginPw">Password</label>
+          <div class="pw-wrap">
+            <input class="inp" id="loginPw" type="password" placeholder="Enter your password" autocomplete="current-password">
+            <button type="button" class="eye" data-eye="loginPw" aria-label="Show password">Show</button>
+          </div>
+          <div class="err-msg" id="eLoginPw">Please enter your password.</div>
+        </div>
+        <div class="alert-box err" id="loginError"></div>
+        <button type="submit" class="btn btn-navy btn-block" id="loginBtn">Login</button>
+      </form>
+      <div class="login-links" id="loginLinks">
+        <button type="button" id="openChangePw">Change Password</button>
+        <a href="#subscribe" data-user-type="new">New user? Get a subscription</a>
+      </div>
+      <div class="activation-note"><b>Existing user and not paid yet?</b> Activate or renew your subscription below. <a href="#subscribe" data-user-type="existing"><b>Pay Subscription →</b></a><br>Use your registered mobile number so the payment is linked to your existing account.</div>
+      <div class="forgot-note"><b>Forgot your password?</b> Use “Change Password” above if you remember your current password. Staff members can ask their Admin to reset it. Still stuck? <a href="#support">Contact support</a>.</div>
     </div>
-    <div class="form-group">
-      <label>New Password</label>
-      <input type="password" id="cpu-new" placeholder="New password">
-    </div>
-    <div class="form-group">
-      <label>Confirm New Password</label>
-      <input type="password" id="cpu-confirm" placeholder="Re-enter new password">
-    </div>
-    <button class="btn-login" id="btn-cpu" onclick="doResetPassword()">CHANGE PASSWORD</button>
-    <div class="error-msg" id="cpu-error"></div>
-    <div class="success-msg" id="cpu-success"></div>
   </div>
 </div>
 
-<!-- Change Password Modal — SubUser/Staff -->
-<div class="modal-bg" id="modal-cp-sub">
-  <div class="modal-box">
-    <button class="modal-close" onclick="closeModal('cp-sub')">&times;</button>
-    <div class="modal-title">Change Password</div>
-    <div class="modal-sub">Staff / Sub User account ke liye — SubUser ID aur current password se verify karein</div>
-    <div class="form-group">
-      <label>Staff / Sub User ID</label>
-      <input type="text" id="cps-id" placeholder="Enter SubUser ID" autocomplete="off">
-    </div>
-    <div class="form-group">
-      <label>Current Password</label>
-      <input type="password" id="cps-current" placeholder="Current password">
-    </div>
-    <div class="form-group">
-      <label>New Password</label>
-      <input type="password" id="cps-new" placeholder="New password">
-    </div>
-    <div class="form-group">
-      <label>Confirm New Password</label>
-      <input type="password" id="cps-confirm" placeholder="Re-enter new password">
-    </div>
-    <button class="btn-login" id="btn-cps" onclick="doResetSubPassword()">CHANGE PASSWORD</button>
-    <div class="error-msg" id="cps-error"></div>
-    <div class="success-msg" id="cps-success"></div>
+<div class="strip">
+  <div class="wrap">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M12 11v5"/></svg>
+    <p><b>SUSU9 Subscription Portal.</b> All subscribed users need an active plan. <b>Existing users:</b> complete your payment or renewal using your registered mobile number to continue without interruption.</p>
+    <a class="btn btn-p btn-sm" href="#subscribe" data-user-type="existing">Pay Subscription</a>
   </div>
 </div>
 
-<!-- New User Registration Modal -->
-<div class="modal-bg" id="modal-newuser">
-  <div class="modal-box">
-    <button class="modal-close" onclick="closeModal('newuser')">&times;</button>
-    <div class="modal-title">New User Registration</div>
-    <div class="modal-sub">Apna mobile number aur password dalkar naya account banayein</div>
-    <div class="form-group">
-      <label>Mobile Number</label>
-      <input type="text" id="nu-mobile" placeholder="10 digit mobile number" maxlength="10">
+<!-- ================= HOW SUBSCRIPTION WORKS ================= -->
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>How the subscription works</h2>
+      <p>Whether you are an existing user renewing or a new user joining SUSU9, the process takes four simple steps.</p>
     </div>
-    <div class="form-group">
-      <label>Password</label>
-      <input type="password" id="nu-password" placeholder="Choose a password">
+    <div class="steps">
+      <div class="step"><div class="num">1</div><h3>Choose a plan</h3><p>Pick Monthly, Quarterly or Yearly. Longer plans cost less per month and include full portal access.</p></div>
+      <div class="step"><div class="num">2</div><h3>Make the payment</h3><p>Pay using the UPI QR code, UPI ID, or bank transfer shown on the payment step.</p></div>
+      <div class="step"><div class="num">3</div><h3>Upload payment proof</h3><p>Enter your details — existing users should enter their registered mobile number — and upload your payment screenshot.</p></div>
+      <div class="step"><div class="num">4</div><h3>Subscription activated</h3><p>After verification by the Super Manager, your plan is activated. Existing users keep all data &amp; settings; new users receive their Admin login.</p></div>
     </div>
-    <div class="form-group">
-      <label>Confirm Password</label>
-      <input type="password" id="nu-confirm" placeholder="Re-enter password">
+  </div>
+</section>
+
+<!-- ================= PRICING (LIVE FROM API) ================= -->
+<section id="pricing" style="padding-top:8px">
+  <div class="wrap">
+    <div class="sec-head center">
+      <h2>Simple pricing, full access</h2>
+      <p>The same plans apply to everyone — existing users, renewals, and new users. Every plan includes full Admin access, Staff logins, and reports with exports.</p>
     </div>
-    <button class="btn-login" id="btn-nu" onclick="doRegister()">CREATE ACCOUNT</button>
-    <div class="error-msg" id="nu-error"></div>
-    <div class="success-msg" id="nu-success"></div>
+    <div class="plans" id="pricingGrid">
+      <div class="loading-box">Loading active plans…</div>
+    </div>
+    <p class="pricing-note">Pay by UPI or bank transfer. Your subscription is activated after payment verification.<br>
+    <b style="color:var(--navy)">Existing users:</b> choose any plan and submit with your registered mobile number. Your account, data and team logins remain exactly as they are.</p>
+  </div>
+</section>
+
+<!-- ================= SUBSCRIBE (LIVE 3-STEP FLOW) ================= -->
+<section id="subscribe" style="padding-top:8px">
+  <div class="wrap split">
+    <div>
+      <div class="sec-head" style="margin-bottom:0">
+        <h2>Pay your subscription</h2>
+        <p>Complete the three steps. The Super Manager will verify your payment and activate the subscription on your account.</p>
+      </div>
+      <div class="after-list">
+        <div class="after">
+          <h3>Existing users: your account stays the same</h3>
+          <p>Choose a plan, pay, and upload the screenshot using your registered mobile number. After verification, validity is extended on the <b style="color:var(--navy)">same account</b> — your data, settings and team logins remain untouched.</p>
+        </div>
+        <div class="after">
+          <h3>What happens after payment?</h3>
+          <p>You get a Request ID on this page. Save it to track verification status below. New users receive their Admin login details once approved.</p>
+        </div>
+        <div class="after">
+          <h3>Already submitted a request?</h3>
+          <p><a href="#status">Check your request status →</a></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="subPanel">
+      <h3 style="font-size:22px;font-weight:800" id="subTitle">Pay Subscription</h3>
+      <p style="color:var(--muted);font-size:15px;margin:6px 0 22px">Step 1: Your account &amp; plan &nbsp;·&nbsp; Step 2: Payment &nbsp;·&nbsp; Step 3: Upload proof</p>
+      <div class="stepper" aria-hidden="true">
+        <div class="stp on" data-stp="1"><span class="c">1</span><span class="lbl">Choose Plan</span></div><div class="stp-line"></div>
+        <div class="stp" data-stp="2"><span class="c">2</span><span class="lbl">Make Payment</span></div><div class="stp-line"></div>
+        <div class="stp" data-stp="3"><span class="c">3</span><span class="lbl">Upload Proof</span></div>
+      </div>
+
+      <!-- STEP 1 : user type + plan -->
+      <div class="sub-step" data-step="1">
+        <div class="field" style="margin-bottom:12px"><label>Who is paying?</label></div>
+        <div class="user-type" role="radiogroup" aria-label="Select user type">
+          <label class="type-pick on" data-type-pick="existing"><input type="radio" name="userType" value="existing" checked><b>I am an existing user</b><small>I already use SUSU9 and want to activate or renew my plan.</small></label>
+          <label class="type-pick" data-type-pick="new"><input type="radio" name="userType" value="new"><b>I am a new user</b><small>I do not have a SUSU9 account yet. Create my Admin account.</small></label>
+        </div>
+        <div id="existingIdBox">
+          <div class="field">
+            <label for="existingId">Registered Mobile Number <span class="hint">(your existing Admin login ID)</span></label>
+            <input class="inp" id="existingId" placeholder="Enter your 10-digit registered mobile number" inputmode="numeric" maxlength="10" autocomplete="tel">
+            <div class="err-msg" id="eExistingId">Please enter your 10-digit registered mobile number so we can link the payment to your account.</div>
+          </div>
+          <div class="type-note"><b>Existing user:</b> use the same mobile number you log in with. After verification, your plan will be activated on your existing account.</div>
+        </div>
+        <div class="type-note" id="newUserNote" hidden><b>New user:</b> after payment verification, a new Admin account will be created on the mobile number you provide in Step 3.</div>
+        <div class="field" style="margin-bottom:12px"><label>Choose your plan</label></div>
+        <div class="plan-pick" id="planPickList" role="radiogroup" aria-label="Choose a plan">
+          <div class="loading-box" style="padding:18px;">Loading plans…</div>
+        </div>
+        <div class="alert-box err" id="s1msg" style="margin-top:14px;"></div>
+        <div class="step-nav"><button type="button" class="btn btn-p" id="toStep2" disabled>Continue to Payment →</button></div>
+      </div>
+
+      <!-- STEP 2 : payment (LIVE FROM API) -->
+      <div class="sub-step" data-step="2" hidden>
+        <p style="color:var(--muted);margin-bottom:18px">Please pay <b style="color:var(--navy)" id="payAmount">₹0</b> for the <b style="color:var(--navy)" id="payPlan">Plan</b>. Use the UPI QR code, UPI ID, or bank transfer below, then tap “I Have Paid”.</p>
+        <div class="pay-grid">
+          <div class="qr" id="qrBox"><div>
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>
+            <b style="color:var(--muted);display:block">UPI QR Code</b>Use bank details if QR is not shown
+          </div></div>
+          <div class="pay-lines" id="payDetails"></div>
+        </div>
+        <div class="pay-note" id="payNote"></div>
+        <p style="color:var(--muted);font-size:14px;margin-top:16px">After paying, keep your <b style="color:var(--navy)">payment screenshot</b> (and UTR / Transaction ID if available) ready for the next step.</p>
+        <div class="step-nav">
+          <button type="button" class="btn btn-g" data-back="1">← Back</button>
+          <button type="button" class="btn btn-p" id="toStep3">I Have Paid →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3 : details + proof -->
+      <form class="sub-step" data-step="3" id="proofForm" hidden novalidate>
+        <div class="type-note" id="step3Summary"></div>
+        <div class="f2">
+          <div class="field"><label for="fName">Full Name *</label><input class="inp" id="fName" maxlength="150" placeholder="Enter your full name" autocomplete="name"><div class="err-msg" id="eName">Please enter your name.</div></div>
+          <div class="field"><label for="fMobile" id="fMobileLabel">Mobile Number * <span class="hint">(your login ID)</span></label><input class="inp" id="fMobile" placeholder="10-digit mobile number" inputmode="numeric" maxlength="10" autocomplete="tel"><div class="err-msg" id="eMobile">Please enter a valid 10-digit mobile number.</div></div>
+        </div>
+        <div class="f2">
+          <div class="field"><label for="fEmail">Email Address <span class="hint">(optional)</span></label><input class="inp" id="fEmail" maxlength="150" type="email" placeholder="you@example.com" autocomplete="email"></div>
+          <div class="field"><label for="fUtr">UTR / Transaction ID <span class="hint">(optional)</span></label><input class="inp" id="fUtr" maxlength="100" placeholder="e.g. 4123 5678 9012"></div>
+        </div>
+        <div class="field">
+          <label>Payment Screenshot *</label>
+          <div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload payment screenshot">
+            <b>Tap here to upload</b> your payment screenshot<br><small>or drag &amp; drop / paste · PNG or JPG · up to 10 MB</small>
+          </div>
+          <input type="file" id="proofFile" accept="image/*" hidden>
+          <div id="proofPreview"><img id="proofImg" alt="Preview of your payment screenshot"><div class="fname"><span id="proofName"></span><button type="button" class="copy-btn" id="proofRemove">Remove</button></div></div>
+          <div class="err-msg" id="eFile">Please attach your payment screenshot.</div>
+        </div>
+        <div class="field">
+          <label for="fNotes">Note for Verifier <span class="hint">(optional)</span></label>
+          <textarea class="inp" id="fNotes" maxlength="500" placeholder="Anything we should know"></textarea>
+        </div>
+        <div class="alert-box err" id="s3msg"></div>
+        <div class="step-nav">
+          <button type="button" class="btn btn-g" data-back="2">← Back</button>
+          <button type="submit" class="btn btn-p" id="submitProof">Submit for Verification</button>
+        </div>
+      </form>
+
+      <!-- SUCCESS -->
+      <div class="sub-step success-box" data-step="4" hidden>
+        <div class="tick"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
+        <h3 style="font-size:22px;font-weight:800" id="successTitle">Thank you! Your request is submitted.</h3>
+        <p style="color:var(--muted);margin-top:8px" id="successText">Please save your Request ID. Once verified by the Super Manager, your subscription will be activated and login details shared on your mobile number.</p>
+        <div class="req-id" id="reqId">#0</div>
+        <p style="color:var(--faint);font-size:14px" id="successNote"></p>
+        <div class="step-nav">
+          <a class="btn btn-g" href="#status">Check My Status</a>
+          <button type="button" class="btn btn-p" id="subAgain">Submit Another Request</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CHECK STATUS (LIVE FROM API) ================= -->
+<section id="status" style="padding-top:8px">
+  <div class="wrap split">
+    <div>
+      <div class="sec-head" style="margin-bottom:0">
+        <h2>Check your request status</h2>
+        <p>Already paid and submitted your details? Enter your mobile number and Request ID to see the live status of your subscription activation.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 style="font-size:20px;font-weight:800">Request Status</h3>
+      <p style="color:var(--muted);font-size:15px;margin:6px 0 20px">Use the same 10-digit mobile number you entered while submitting your payment proof.</p>
+      <form id="statusForm" novalidate>
+        <div class="f2">
+          <div class="field"><label for="sMobile">Mobile Number</label><input class="inp" id="sMobile" placeholder="10-digit mobile number" inputmode="numeric" maxlength="10"><div class="err-msg" id="eSMobile">Please enter a valid 10-digit mobile number.</div></div>
+          <div class="field"><label for="sReq">Request ID</label><input class="inp" id="sReq" placeholder="e.g. 1001" inputmode="numeric"><div class="err-msg" id="eSReq">Please enter your Request ID.</div></div>
+        </div>
+        <button type="submit" class="btn btn-navy btn-block" id="statusBtn">Check Status</button>
+      </form>
+      <div class="alert-box err" id="statusErr" style="margin-top:16px;margin-bottom:0;"></div>
+      <div class="status-out" id="statusOut"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FEATURES ================= -->
+<section id="features" style="padding-top:8px">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>What you get with SUSU9</h2>
+      <p>One subscription gives you everything needed to run your operation in an organised way.</p>
+    </div>
+    <div class="feature-list">
+      <div class="feature"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <div><h3>Full Admin Control</h3><p>Manage games, customers, rates, Yantri, Hisab, balances, and accounts from one secure login.</p></div></div>
+      <div class="feature"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5"/><path d="M16 5.5a3.5 3.5 0 010 6M21 20c0-3-1.8-4.8-4.5-5.3"/></svg></div>
+        <div><h3>Easy Team Management</h3><p>Create Staff logins with granular permissions and client assignments. Update or revoke access anytime.</p></div></div>
+      <div class="feature"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></div>
+        <div><h3>Reports &amp; Exports</h3><p>Daily Hisab, Balance Sheets, LC reports, and Excel exports — ready for checking and sharing.</p></div></div>
+      <div class="feature"><div class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div>
+        <div><h3>Works on Any Device</h3><p>Use SUSU9 on the Android app, mobile browser, tablet or computer with synced live data.</p></div></div>
+      <div class="feature"><div class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/><circle cx="12" cy="15" r="1.6"/></svg></div>
+        <div><h3>Safe &amp; Separate Logins</h3><p>Admin, Staff, and Super Manager log in separately. Each person sees only what their role allows.</p></div></div>
+      <div class="feature"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 13a8 8 0 0116 0"/><rect x="2.5" y="13" width="4" height="7" rx="2"/><rect x="17.5" y="13" width="4" height="7" rx="2"/><path d="M19.5 20a3 3 0 01-3 2h-2"/></svg></div>
+        <div><h3>Help When You Need It</h3><p>Questions about login, payment or your plan? Our support team is available to help you.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ROLES ================= -->
+<section id="roles" style="padding-top:8px">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Three roles, clear responsibilities</h2>
+      <p>Every person logs in with their own details, so all work stays properly recorded.</p>
+    </div>
+    <div class="roles">
+      <div class="role-row">
+        <div class="rname">Admin<small>Business owner level</small></div>
+        <div class="rlogin">Logs in with <b>mobile number + password</b></div>
+        <ul>
+          <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg> Full access to games, customers, Yantri &amp; accounts</li>
+          <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg> Create and manage Staff logins &amp; access rights</li>
+          <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg> Track subscription status, limits &amp; renewals</li>
+        </ul>
+      </div>
+      <div class="role-row">
+        <div class="rname">Staff<small>Sub-User level</small></div>
+        <div class="rlogin">Logs in with <b>SubUser ID + password</b></div>
+        <ul>
+          <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg> Daily entries and assigned client work</li>
+          <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg> Access controlled by Admin permissions</li>
+          <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg> Simple screens, easy to use on mobile &amp; web</li>
+        </ul>
+      </div>
+      <div class="role-row">
+        <div class="rname">Manager<small>Super Manager level</small></div>
+        <div class="rlogin">Logs in with <b>mobile number + password</b></div>
+        <ul>
+          <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg> Verify subscription payments &amp; approve/reject requests</li>
+          <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg> Manage subscribed Admins, plans &amp; QR/bank details</li>
+          <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg> Dedicated Super Manager portal &amp; live alerts</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section id="faq" style="padding-top:8px">
+  <div class="wrap">
+    <div class="sec-head center">
+      <h2>Frequently asked questions</h2>
+      <p>Quick answers to the questions users ask most often.</p>
+    </div>
+    <div class="faq">
+      <details><summary>I already use SUSU9. How do I renew or pay for my account?</summary><div class="a">Choose “I am an existing user” in the subscription form above, enter your registered 10-digit mobile number, pick a plan, pay via UPI or bank transfer, and upload the screenshot. Once verified, validity is extended on your existing account.</div></details>
+      <details><summary>Will my data remain after I pay?</summary><div class="a">Yes. Your account, customers, games, rates, balances, and Staff logins remain exactly as they are. Nothing is deleted or reset.</div></details>
+      <details><summary>How do I get a new Admin account?</summary><div class="a">Choose “I am a new user” in the payment form, select a plan, pay by UPI or bank transfer, then submit your name, mobile number, and payment screenshot. After verification, your new Admin login is created and shared with you.</div></details>
+      <details><summary>What payment methods are accepted?</summary><div class="a">UPI (QR code or UPI ID) and direct bank transfer. Please upload a clear screenshot of the successful payment (and UTR / Transaction ID if available) for faster verification.</div></details>
+      <details><summary>What happens when my plan expires?</summary><div class="a">Your data stays safe, and access pauses until you renew. Simply submit a renewal payment with your registered mobile number to restart access immediately after verification.</div></details>
+      <details><summary>I forgot my password. What should I do?</summary><div class="a">If you remember your current password, use “Change Password” on the login card. Staff members can ask their Admin to reset their password, and Admins can contact support for a reset.</div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section style="padding-top:8px">
+  <div class="wrap">
+    <div class="cta">
+      <h2>Activate your SUSU9 subscription</h2>
+      <p>Existing users can renew or activate their plan without losing any data. New users can pick a plan and get their Admin login after verification.</p>
+      <div class="row">
+        <a class="btn btn-p" href="#subscribe" data-user-type="existing">Pay Subscription</a>
+        <a class="btn btn-g" href="#login">Login</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer id="support">
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="logo" href="#top" style="margin-bottom:14px">
+          <span class="logo-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="19" fill="none" stroke="#fff" stroke-width="7"/><circle cx="32" cy="32" r="6" fill="#14b8a6"/></svg></span>
+          <span><b>SUSU<i>9</i></b><small>GAME MANAGEMENT</small></span>
+        </a>
+        <span style="max-width:320px">The subscription-based platform to manage your game business — Admin, Staff and Super Manager in one secure system.</span>
+      </div>
+      <div><h4>Quick Links</h4>
+        <a href="#login">Login</a><a href="#pricing">Pricing</a><a href="#subscribe">Pay Subscription</a><a href="#status">Check Request Status</a>
+      </div>
+      <div><h4>Information</h4>
+        <a href="#how">How It Works</a><a href="#features">Features</a><a href="#faq">FAQ</a>
+        <button type="button" class="linklike" data-legal="terms">Terms of Service</button>
+        <button type="button" class="linklike" data-legal="privacy">Privacy Policy</button>
+      </div>
+      <div><h4>Support</h4>
+        <span id="footSupportPhone">Contact your Super Manager</span>
+        <span>UPI &amp; Bank Transfer Support</span>
+        <span>Mon–Sat · 10 AM – 7 PM</span>
+      </div>
+    </div>
+    <div class="foot-bot">
+      <span>© 2026 SUSU9 · Game Management Platform. All rights reserved.</span>
+      <span>Secure Login · UPI &amp; Bank Payments Accepted</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Mobile sticky actions -->
+<div class="mobile-bar" aria-label="Quick actions">
+  <a class="btn btn-navy" href="#login">Login</a>
+  <a class="btn btn-p" href="#subscribe">Pay Subscription</a>
+</div>
+
+<!-- Change password modal (wired to BOTH Admin & Staff reset endpoints) -->
+<div class="modal" id="pwModal" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
+  <div class="modal-card">
+    <button type="button" class="x" id="closePw" aria-label="Close">✕</button>
+    <h3 id="pwTitle">Change Password</h3>
+    <p class="msub" id="pwSub">Verify with your login ID and current password to set a new password.</p>
+    <div class="pw-tabs">
+      <button type="button" class="pw-tab on" data-pw-type="user">Admin</button>
+      <button type="button" class="pw-tab" data-pw-type="sub">Staff</button>
+    </div>
+    <form id="pwForm" novalidate>
+      <div class="field"><label for="pwId" id="pwIdLabel">Mobile Number</label><input class="inp" id="pwId" placeholder="10 digit mobile number" maxlength="10" inputmode="numeric"><div class="err-msg" id="ePwId">Please enter your login ID.</div></div>
+      <div class="field"><label for="pwOld">Current Password</label>
+        <div class="pw-wrap"><input class="inp" id="pwOld" type="password" placeholder="Enter current password"><button type="button" class="eye" data-eye="pwOld" aria-label="Show password">Show</button></div>
+        <div class="err-msg" id="ePwOld">Please enter your current password.</div></div>
+      <div class="field"><label for="pwNew">New Password</label>
+        <div class="pw-wrap"><input class="inp" id="pwNew" type="password" placeholder="Enter new password"><button type="button" class="eye" data-eye="pwNew" aria-label="Show password">Show</button></div>
+        <div class="err-msg" id="ePwNew">Please enter a new password.</div></div>
+      <div class="field"><label for="pwConfirm">Confirm New Password</label>
+        <input class="inp" id="pwConfirm" type="password" placeholder="Re-enter new password">
+        <div class="err-msg" id="ePwConfirm">Both passwords do not match.</div></div>
+      <div class="alert-box err" id="pwErr"></div>
+      <div class="alert-box ok" id="pwOk"></div>
+      <button type="submit" class="btn btn-navy btn-block" id="pwBtn">Update Password</button>
+    </form>
   </div>
 </div>
+
+<!-- Terms / Privacy modal -->
+<div class="modal" id="legalModal" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
+  <div class="modal-card">
+    <button type="button" class="x" id="closeLegal" aria-label="Close">✕</button>
+    <h3 id="legalTitle">Terms of Service</h3>
+    <div class="legal" id="legalBody" style="margin-top:14px"></div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script src="/js/api.js"></script>
 <script>
-function switchTab(tab) {
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  ['user','subuser','sm'].forEach(t => document.getElementById('tab-' + t).classList.toggle('active', t === tab));
-  ['loginError','subLoginError','smLoginError'].forEach(id => document.getElementById(id).style.display='none');
+(function(){
+"use strict";
+const $ = (s, c) => (c || document).querySelector(s);
+const $$ = (s, c) => Array.from((c || document).querySelectorAll(s));
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const durText = (d) => d % 365 === 0 ? (d / 365 === 1 ? '1 year' : d / 365 + ' years') : d % 30 === 0 ? (d / 30 === 1 ? '1 month' : d / 30 + ' months') : d + ' days';
+const CHECK_SVG = '<svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3600);
 }
 
-function escHtml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+/* Mobile nav */
+const burger = $('#burger'), navLinks = $('#navLinks');
+burger.addEventListener('click', () => {
+  const open = navLinks.classList.toggle('open');
+  burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  burger.textContent = open ? '✕' : '☰';
+});
+$$('#navLinks a').forEach(a => a.addEventListener('click', () => {
+  navLinks.classList.remove('open'); burger.textContent = '☰'; burger.setAttribute('aria-expanded', 'false');
+}));
 
-// Expired / blocked: explain and offer renewal instead of a generic error.
+/* Helper: show/hide password */
+$$('[data-eye]').forEach(b => b.addEventListener('click', () => {
+  const inp = document.getElementById(b.getAttribute('data-eye'));
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  b.textContent = show ? 'Hide' : 'Show';
+}));
+
+function setErr(input, msgEl, bad) {
+  input.classList.toggle('err', bad);
+  if (msgEl) msgEl.classList.toggle('show', bad);
+  return !bad;
+}
+
+['existingId', 'fMobile', 'sMobile'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('input', () => { el.value = el.value.replace(/\D/g, '').slice(0, 10); });
+});
+
+/* ================= SESSION EXPIRY MESSAGE (from api.js) ================= */
 function subscriptionMessage(data, mobile) {
   if (data && data.code === 'SUBSCRIPTION_EXPIRED') {
     const q = mobile ? '?renew=1&mobile=' + encodeURIComponent(mobile) : '?renew=1';
-    return escHtml(data.message) + ' <a href="/subscribe.html' + q + '">Renew now &rarr;</a>';
+    return esc(data.message) + ' <a href="/subscribe.html' + q + '">Renew now &rarr;</a>';
   }
-  return escHtml((data && data.message) || 'Invalid credentials');
+  return esc((data && data.message) || 'Invalid credentials');
 }
 
-// Message left behind by api.js when a session was ended by the server.
 (function showSessionMessage() {
   let m = null;
   try { m = JSON.parse(localStorage.getItem('susu9_login_msg') || 'null'); localStorage.removeItem('susu9_login_msg'); } catch (e) {}
   if (!m || !m.message) return;
-  const el = document.getElementById('sessionMsg');
+  const el = $('#sessionMsg');
   el.innerHTML = subscriptionMessage(m, null);
-  el.style.display = 'block';
+  el.classList.add('show');
 })();
 
-async function doSmLogin() {
-  const mobile = document.getElementById('smMobile').value.trim();
-  const password = document.getElementById('smPassword').value;
-  const btn = document.getElementById('btnSmLogin');
-  const err = document.getElementById('smLoginError');
-  if (!mobile || !password) { showErr(err,'Mobile and password required'); return; }
-  btn.disabled=true; btn.innerHTML='<span class="spinner"></span>Logging in...'; err.style.display='none';
+/* ================= LOGIN (ADMIN / STAFF / SUPER MANAGER) ================= */
+let role = 'admin';
+const ROLE_CFG = {
+  admin:   { label: 'Mobile Number',                 ph: 'Enter your 10-digit mobile number', btn: 'Login',               numeric: true  },
+  staff:   { label: 'Staff / Sub User ID',           ph: 'Enter SubUser ID',                  btn: 'Staff Login',         numeric: false },
+  manager: { label: 'Mobile Number (Super Manager)', ph: 'Enter your 10-digit mobile number', btn: 'Super Manager Login', numeric: true  }
+};
+
+function switchRole(nextRole) {
+  role = nextRole;
+  $$('.tab').forEach(x => {
+    const on = x.getAttribute('data-role') === role;
+    x.classList.toggle('on', on);
+    x.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  const cfg = ROLE_CFG[role], inp = $('#loginId');
+  $('#loginIdLabel').textContent = cfg.label;
+  $('#loginBtn').textContent = cfg.btn;
+  inp.placeholder = cfg.ph;
+  inp.value = ''; inp.classList.remove('err');
+  $('#eLoginId').classList.remove('show');
+  $('#eLoginPw').classList.remove('show');
+  $('#loginError').classList.remove('show');
+  if (cfg.numeric) { inp.setAttribute('inputmode', 'numeric'); inp.setAttribute('maxlength', '10'); }
+  else { inp.removeAttribute('inputmode'); inp.removeAttribute('maxlength'); }
+  $('#openChangePw').style.visibility = role === 'manager' ? 'hidden' : 'visible';
+}
+
+$$('.tab').forEach(t => t.addEventListener('click', () => {
+  switchRole(t.getAttribute('data-role'));
+  $('#loginId').focus();
+}));
+
+$('#loginId').addEventListener('input', function() {
+  if (ROLE_CFG[role].numeric) this.value = this.value.replace(/\D/g, '').slice(0, 10);
+});
+
+$('#loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const idInp = $('#loginId'), pwInp = $('#loginPw'), errBox = $('#loginError'), btn = $('#loginBtn');
+  errBox.classList.remove('show');
+  const idVal = idInp.value.trim();
+  const pwRaw = pwInp.value;
+  const pwVal = role === 'manager' ? pwRaw : pwRaw.trim();
+  let ok = true;
+  ok = setErr(idInp, $('#eLoginId'), !idVal) && ok;
+  ok = setErr(pwInp, $('#eLoginPw'), !pwVal) && ok;
+  if (!ok) return;
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Logging in…';
   try {
-    const res = await fetch(getApiUrl('/api/sm/login'), {
-      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({mobile,password})
+    if (role === 'manager') {
+      const res = await fetch(getApiUrl('/api/sm/login'), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mobile: idVal, password: pwRaw })
+      });
+      const data = await res.json();
+      if (data.success) {
+        localStorage.setItem('susu9_sm_token', data.token);
+        localStorage.setItem('susu9_sm_user', JSON.stringify(data.user));
+        window.location.href = '/pages/sm/dashboard.html';
+        return;
+      }
+      errBox.textContent = data.message || 'Invalid credentials';
+      errBox.classList.add('show');
+    } else if (role === 'admin') {
+      const res = await fetch(getApiUrl('/api/auth/login'), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mobile: idVal, password: pwVal })
+      });
+      const data = await res.json();
+      if (data.success) {
+        localStorage.setItem('susu9_token', data.token);
+        localStorage.setItem('susu9_user', JSON.stringify(data.user));
+        window.location.href = '/pages/home.html';
+        return;
+      }
+      errBox.innerHTML = subscriptionMessage(data, idVal);
+      errBox.classList.add('show');
+    } else {
+      const res = await fetch(getApiUrl('/api/auth/subuser-login'), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subUserID: idVal, password: pwVal })
+      });
+      const data = await res.json();
+      if (data.success) {
+        localStorage.setItem('susu9_token', data.token);
+        localStorage.setItem('susu9_user', JSON.stringify(data.user));
+        window.location.href = '/pages/home.html';
+        return;
+      }
+      errBox.textContent = data.message || 'Invalid or inactive';
+      errBox.classList.add('show');
+    }
+  } catch (err) {
+    errBox.textContent = 'Server error. Try again.';
+    errBox.classList.add('show');
+  }
+  btn.disabled = false;
+  btn.textContent = ROLE_CFG[role].btn;
+});
+
+/* ================= CHANGE PASSWORD MODAL (ADMIN & STAFF) ================= */
+let pwType = 'user';
+const pwModal = $('#pwModal'), legalModal = $('#legalModal');
+
+function setPwType(t) {
+  pwType = t;
+  $$('.pw-tab').forEach(b => b.classList.toggle('on', b.getAttribute('data-pw-type') === t));
+  const inp = $('#pwId');
+  $('#pwIdLabel').textContent = t === 'sub' ? 'Staff / Sub User ID' : 'Mobile Number';
+  $('#pwSub').textContent = t === 'sub'
+    ? 'Staff account — verify with your SubUser ID and current password.'
+    : 'Admin account — verify with your mobile number and current password.';
+  inp.placeholder = t === 'sub' ? 'Enter SubUser ID' : '10 digit mobile number';
+  if (t === 'sub') { inp.removeAttribute('inputmode'); inp.removeAttribute('maxlength'); }
+  else { inp.setAttribute('inputmode', 'numeric'); inp.setAttribute('maxlength', '10'); }
+  $('#pwErr').classList.remove('show');
+  $('#pwOk').classList.remove('show');
+}
+$$('.pw-tab').forEach(b => b.addEventListener('click', () => setPwType(b.getAttribute('data-pw-type'))));
+
+function wireModal(modal, closeBtn) {
+  closeBtn.addEventListener('click', () => modal.classList.remove('open'));
+  modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+}
+wireModal(pwModal, $('#closePw'));
+wireModal(legalModal, $('#closeLegal'));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { pwModal.classList.remove('open'); legalModal.classList.remove('open'); }
+});
+
+$('#openChangePw').addEventListener('click', () => {
+  setPwType(role === 'staff' ? 'sub' : 'user');
+  $('#pwForm').reset();
+  $('#pwErr').classList.remove('show');
+  $('#pwOk').classList.remove('show');
+  pwModal.classList.add('open');
+  $('#pwId').focus();
+});
+
+$('#pwForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('#pwErr').classList.remove('show');
+  $('#pwOk').classList.remove('show');
+  const idVal = $('#pwId').value.trim();
+  const cur = $('#pwOld').value.trim();
+  const nw = $('#pwNew').value.trim();
+  const conf = $('#pwConfirm').value.trim();
+  let ok = true;
+  ok = setErr($('#pwId'), $('#ePwId'), !idVal) && ok;
+  ok = setErr($('#pwOld'), $('#ePwOld'), !cur) && ok;
+  ok = setErr($('#pwNew'), $('#ePwNew'), !nw) && ok;
+  ok = setErr($('#pwConfirm'), $('#ePwConfirm'), nw !== conf || !conf) && ok;
+  if (!ok) return;
+
+  const btn = $('#pwBtn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Updating…';
+  try {
+    const endpoint = pwType === 'sub' ? '/api/auth/reset-subuser-password' : '/api/auth/reset-password';
+    const payload = pwType === 'sub'
+      ? { subUserID: idVal, currentPassword: cur, newPassword: nw }
+      : { mobile: idVal, currentPassword: cur, newPassword: nw };
+    const res = await fetch(getApiUrl(endpoint), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
     });
     const data = await res.json();
     if (data.success) {
-      localStorage.setItem('susu9_sm_token', data.token);
-      localStorage.setItem('susu9_sm_user', JSON.stringify(data.user));
-      window.location.href = '/pages/sm/dashboard.html';
+      $('#pwOk').textContent = data.message || 'Password updated successfully!';
+      $('#pwOk').classList.add('show');
+      $('#pwOld').value = ''; $('#pwNew').value = ''; $('#pwConfirm').value = '';
+    } else {
+      $('#pwErr').textContent = data.message || 'Could not update password.';
+      $('#pwErr').classList.add('show');
+    }
+  } catch (err) {
+    $('#pwErr').textContent = 'Server error. Try again.';
+    $('#pwErr').classList.add('show');
+  }
+  btn.disabled = false; btn.textContent = 'Update Password';
+});
+
+/* ================= LEGAL MODAL ================= */
+const LEGAL = {
+  terms: { title: 'Terms of Service', body: [
+    'Access to SUSU9 requires an active subscription plan for subscribed Admin accounts. Plans run for the duration shown at purchase (e.g., 30, 90, or 365 days).',
+    'Subscription payments are made via the UPI or bank details shown on this page and are activated after manual verification by a Super Manager.',
+    'Renewing or upgrading an existing account preserves all existing games, customers, rates, reports, and Staff accounts.'
+  ]},
+  privacy: { title: 'Privacy Policy', body: [
+    'We collect only the details needed to verify your subscription payment and manage your login (name, mobile number, optional email, payment reference, and payment screenshot).',
+    'Payment screenshots are visible only to authorized Super Managers for verification purposes.'
+  ]}
+};
+$$('[data-legal]').forEach(b => b.addEventListener('click', () => {
+  const doc = LEGAL[b.getAttribute('data-legal')];
+  $('#legalTitle').textContent = doc.title;
+  $('#legalBody').innerHTML = doc.body.map(p => '<p>' + esc(p) + '</p>').join('');
+  legalModal.classList.add('open');
+}));
+
+/* ================= LIVE SUBSCRIPTION FLOW ================= */
+let plans = [];
+let selectedPlan = null;
+let payInfo = {};
+let userType = 'existing';
+let screenshot = null;
+
+async function getJSON(url) {
+  const r = await fetch(getApiUrl(url));
+  return r.json().catch(() => ({ success: false, message: 'Server error' }));
+}
+
+function setUserType(type) {
+  userType = type;
+  $$('[data-type-pick]').forEach(el => {
+    const on = el.getAttribute('data-type-pick') === type;
+    el.classList.toggle('on', on);
+    el.querySelector('input').checked = on;
+  });
+  $('#existingIdBox').hidden = (type !== 'existing');
+  $('#newUserNote').hidden = (type !== 'new');
+  $('#subTitle').textContent = type === 'existing' ? 'Pay Subscription / Renew' : 'New Subscription';
+}
+$$('[data-type-pick]').forEach(el => el.addEventListener('click', () => setUserType(el.getAttribute('data-type-pick'))));
+$$('[data-user-type]').forEach(a => a.addEventListener('click', () => setUserType(a.getAttribute('data-user-type'))));
+
+function renderPlans() {
+  const grid = $('#pricingGrid');
+  const pickList = $('#planPickList');
+  if (!plans.length) {
+    grid.innerHTML = '<div class="loading-box">No active plans available right now.</div>';
+    pickList.innerHTML = '<div class="loading-box" style="padding:18px;">No plans available.</div>';
+    return;
+  }
+  const baseMonthly = plans[0] ? (plans[0].Price / Math.max(1, plans[0].DurationDays / 30)) : 0;
+  const popIdx = plans.length >= 3 ? 1 : -1;
+
+  grid.innerHTML = plans.map((pl, idx) => {
+    const isPop = idx === popIdx;
+    const months = pl.DurationDays / 30;
+    const perMonth = months >= 2 ? Math.round(pl.Price / months) : null;
+    const savePct = (perMonth && baseMonthly > 0) ? Math.round((1 - perMonth / baseMonthly) * 100) : 0;
+    const feats = [
+      durText(pl.DurationDays) + ' full Admin access',
+      pl.MaxSubUsers == null ? 'Unlimited Staff / Sub-Users' : 'Up to ' + pl.MaxSubUsers + ' Staff / Sub-Users',
+      pl.MaxCustomers == null ? 'Unlimited customers' : 'Up to ' + pl.MaxCustomers + ' customers',
+      'Reports, Yantri, Balance & exports'
+    ];
+    return `<div class="plan ${isPop ? 'pop' : ''}">
+      ${isPop ? '<span class="pop-badge">BEST VALUE</span>' : ''}
+      <span class="pname">${esc(pl.PlanName)}</span>
+      <span class="pdur">${durText(pl.DurationDays)} of full access</span>
+      <div class="price">${inr(pl.Price)}<small> / ${durText(pl.DurationDays)}</small></div>
+      <div class="per">${perMonth ? inr(perMonth) + ' / month' + (savePct > 0 ? ' · <span class="save">Save ' + savePct + '%</span>' : '') : (pl.Description ? esc(pl.Description) : 'Full portal access')}</div>
+      <ul>${feats.map(f => '<li>' + CHECK_SVG + ' ' + esc(f) + '</li>').join('')}</ul>
+      <button type="button" class="btn ${isPop ? 'btn-p' : 'btn-g'} plan-btn" data-plan-id="${pl.PlanID}">Choose ${esc(pl.PlanName)}</button>
+    </div>`;
+  }).join('');
+
+  pickList.innerHTML = plans.map((pl, idx) => {
+    const on = selectedPlan && selectedPlan.PlanID === pl.PlanID;
+    const sub = [
+      durText(pl.DurationDays),
+      pl.MaxSubUsers == null ? 'Unlimited staff' : pl.MaxSubUsers + ' staff',
+      pl.MaxCustomers == null ? 'Unlimited customers' : pl.MaxCustomers + ' customers'
+    ].join(' · ');
+    return `<label class="pick ${on ? 'on' : ''}" data-pick-id="${pl.PlanID}">
+      <input type="radio" name="plan" value="${pl.PlanID}" ${on ? 'checked' : ''}>
+      <span><b>${esc(pl.PlanName)}${idx === popIdx ? ' — Best Value' : ''}</b><small>${esc(sub)}</small></span>
+      <span class="amt">${inr(pl.Price)}</span>
+    </label>`;
+  }).join('');
+
+  $$('.plan-btn').forEach(b => b.addEventListener('click', () => {
+    selectPlan(Number(b.getAttribute('data-plan-id')), true);
+    showStep(1);
+  }));
+  $$('[data-pick-id]').forEach(el => el.addEventListener('click', () => {
+    selectPlan(Number(el.getAttribute('data-pick-id')), false);
+  }));
+}
+
+function selectPlan(planId, scroll) {
+  selectedPlan = plans.find(p => p.PlanID === planId) || plans[0] || null;
+  $('#toStep2').disabled = !selectedPlan;
+  $$('[data-pick-id]').forEach(el => {
+    const on = selectedPlan && Number(el.getAttribute('data-pick-id')) === selectedPlan.PlanID;
+    el.classList.toggle('on', on);
+    el.querySelector('input').checked = on;
+  });
+  if (scroll && selectedPlan) {
+    $('#subscribe').scrollIntoView({ behavior: 'smooth' });
+    toast(selectedPlan.PlanName + ' plan selected — ' + inr(selectedPlan.Price));
+  }
+}
+
+function renderPayment() {
+  if (!selectedPlan) return;
+  $('#payAmount').textContent = inr(selectedPlan.Price);
+  $('#payPlan').textContent = selectedPlan.PlanName + ' (' + durText(selectedPlan.DurationDays) + ')';
+  const qrBox = $('#qrBox');
+  if (payInfo.QrImage) {
+    qrBox.classList.add('has-img');
+    qrBox.innerHTML = `<img src="${esc(payInfo.QrImage)}" alt="UPI QR code">`;
+  } else {
+    qrBox.classList.remove('has-img');
+    qrBox.innerHTML = '<div><b style="color:var(--muted);display:block">QR not uploaded</b>Use UPI / bank details</div>';
+  }
+  const rows = [
+    ['UPI ID', payInfo.UpiID, true],
+    ['Payee Name', payInfo.PayeeName, false],
+    ['Bank', payInfo.BankName, false],
+    ['Account Holder', payInfo.AccountHolder, false],
+    ['Account Number', payInfo.AccountNumber, true],
+    ['IFSC Code', payInfo.IFSC, true],
+    ['Branch', payInfo.BranchName, false],
+    ['Support', payInfo.SupportMobile, false],
+    ['Amount to Pay', inr(selectedPlan.Price), false]
+  ].filter(r => r[1]);
+
+  $('#payDetails').innerHTML = rows.map(([k, v, copyable]) =>
+    `<div class="pl"><span>${esc(k)}</span><b${k === 'Amount to Pay' ? ' style="color:var(--teal-dark)"' : ''}>${esc(v)}${copyable ? `<button type="button" class="copy-btn" data-copy="${esc(v)}">Copy</button>` : ''}</b></div>`
+  ).join('');
+
+  $$('#payDetails .copy-btn').forEach(b => b.addEventListener('click', () => {
+    const txt = b.getAttribute('data-copy');
+    const done = () => { b.textContent = 'Copied'; toast('Copied: ' + txt); setTimeout(() => { b.textContent = 'Copy'; }, 1400); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, done);
+    else done();
+  }));
+
+  const note = $('#payNote');
+  if (payInfo.Instructions) { note.style.display = 'block'; note.textContent = payInfo.Instructions; }
+  else { note.style.display = 'none'; }
+}
+
+function showStep(n) {
+  $$('.sub-step').forEach(s => { s.hidden = (+s.getAttribute('data-step') !== n); });
+  $$('.stp').forEach(s => {
+    const i = +s.getAttribute('data-stp');
+    s.classList.toggle('on', i === Math.min(n, 3) && n < 4);
+    s.classList.toggle('done', i < n || n === 4);
+    s.querySelector('.c').textContent = (i < n || n === 4) ? '✓' : i;
+  });
+  if (n === 2) renderPayment();
+  if (n === 3) {
+    const eid = $('#existingId').value.trim();
+    if (userType === 'existing') {
+      $('#step3Summary').innerHTML = '<b>Existing user</b> · Payment will be linked to your existing account: <b>' + esc(eid) + '</b>. Your data and settings remain untouched.';
+      $('#fMobileLabel').innerHTML = 'Registered Mobile Number * <span class="hint">(your existing login ID)</span>';
+      if (/^\d{10}$/.test(eid) && !$('#fMobile').value) $('#fMobile').value = eid;
+    } else {
+      $('#step3Summary').innerHTML = '<b>New user</b> · A new Admin account will be created on the mobile number below after verification.';
+      $('#fMobileLabel').innerHTML = 'Mobile Number * <span class="hint">(this will be your login ID)</span>';
+    }
+  }
+}
+
+$('#toStep2').addEventListener('click', () => {
+  if (!selectedPlan) { $('#s1msg').textContent = 'Please select a plan first.'; $('#s1msg').classList.add('show'); return; }
+  $('#s1msg').classList.remove('show');
+  if (userType === 'existing') {
+    const eid = $('#existingId');
+    if (!setErr(eid, $('#eExistingId'), !/^\d{10}$/.test(eid.value.trim()))) {
+      toast('Please enter your 10-digit registered mobile number.');
+      eid.focus(); return;
+    }
+  }
+  showStep(2);
+});
+$('#toStep3').addEventListener('click', () => showStep(3));
+$$('[data-back]').forEach(b => b.addEventListener('click', () => showStep(+b.getAttribute('data-back'))));
+
+/* Screenshot upload + canvas downscale (keeps uploads fast & under server limit) */
+const proofFile = $('#proofFile'), drop = $('#drop');
+function handleFile(file) {
+  $('#s3msg').classList.remove('show');
+  if (!file) return;
+  if (!/^image\//.test(file.type)) { toast('Please upload an image file (PNG or JPG).'); return; }
+  if (file.size > 10 * 1024 * 1024) { toast('File must be smaller than 10 MB.'); return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const MAX = 1600;
+      const scale = Math.min(1, MAX / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      screenshot = c.toDataURL('image/jpeg', 0.82);
+      $('#proofImg').src = screenshot;
+      $('#proofName').textContent = file.name + ' · ' + Math.round(file.size / 1024) + ' KB';
+      $('#proofPreview').style.display = 'block';
+      $('#eFile').classList.remove('show');
+    };
+    img.onerror = () => toast('Could not read image. Try another file.');
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+drop.addEventListener('click', () => proofFile.click());
+drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); proofFile.click(); } });
+proofFile.addEventListener('change', () => handleFile(proofFile.files[0]));
+['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => handleFile(e.dataTransfer.files[0]));
+document.addEventListener('paste', e => {
+  const s3 = $('[data-step="3"]');
+  if (s3.hidden) return;
+  const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
+  if (item) handleFile(item.getAsFile());
+});
+$('#proofRemove').addEventListener('click', () => {
+  proofFile.value = ''; screenshot = null; $('#proofPreview').style.display = 'none';
+});
+
+/* Submit live request -> POST /api/subscription/request */
+$('#proofForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('#s3msg').classList.remove('show');
+  const body = {
+    planId: selectedPlan && selectedPlan.PlanID,
+    fullName: $('#fName').value.trim(),
+    mobile: $('#fMobile').value.replace(/\D/g, ''),
+    email: $('#fEmail').value.trim(),
+    transactionRef: $('#fUtr').value.trim(),
+    notes: $('#fNotes').value.trim(),
+    screenshot
+  };
+  let ok = true;
+  ok = setErr($('#fName'), $('#eName'), !body.fullName) && ok;
+  ok = setErr($('#fMobile'), $('#eMobile'), !/^\d{10}$/.test(body.mobile)) && ok;
+  $('#eFile').classList.toggle('show', !screenshot);
+  if (!screenshot) ok = false;
+  if (!ok) { toast('Please complete the highlighted fields.'); return; }
+
+  const btn = $('#submitProof');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Submitting…';
+  try {
+    const r = await fetch(getApiUrl('/api/subscription/request'), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    });
+    const data = await r.json().catch(() => ({ success: false, message: 'Server error (' + r.status + ')' }));
+    if (!data.success) {
+      $('#s3msg').textContent = data.message || 'Could not submit request.';
+      $('#s3msg').classList.add('show');
       return;
     }
-    showErr(err, data.message || 'Invalid credentials');
-  } catch(e) { showErr(err,'Server error. Try again.'); }
-  btn.disabled=false; btn.textContent='SUPER MANAGER LOGIN';
-}
-
-async function doLogin() {
-  const mobile = document.getElementById('mobile').value.trim();
-  const password = document.getElementById('password').value.trim();
-  const btn = document.getElementById('btnLogin');
-  const err = document.getElementById('loginError');
-  if (!mobile || !password) { showErr(err,'Mobile and password required'); return; }
-  btn.disabled=true; btn.innerHTML='<span class="spinner"></span>Logging in...'; err.style.display='none';
-  try {
-    const res = await fetch(getApiUrl('/api/auth/login'), { 
-      method:'POST', 
-      headers:{'Content-Type':'application/json'}, 
-      body:JSON.stringify({mobile,password}) 
-    });
-    const data = await res.json();
-    if (data.success) {
-      localStorage.setItem('susu9_token', data.token);
-      localStorage.setItem('susu9_user', JSON.stringify(data.user));
-      window.location.href = '/pages/home.html';
-    }
-    else { err.innerHTML = subscriptionMessage(data, mobile); err.style.display='block'; btn.disabled=false; btn.textContent='LOGIN'; }
-  } catch(e) { showErr(err,'Server error. Try again.'); btn.disabled=false; btn.textContent='LOGIN'; }
-}
-
-async function doSubLogin() {
-  const subUserID = document.getElementById('subUserID').value.trim();
-  const password = document.getElementById('subPassword').value.trim();
-  const btn = document.getElementById('btnSubLogin');
-  const err = document.getElementById('subLoginError');
-  if (!subUserID || !password) { showErr(err,'SubUser ID and password required'); return; }
-  btn.disabled=true; btn.innerHTML='<span class="spinner"></span>Logging in...'; err.style.display='none';
-  try {
-    const res = await fetch(getApiUrl('/api/auth/subuser-login'), { 
-      method:'POST', 
-      headers:{'Content-Type':'application/json'}, 
-      body:JSON.stringify({subUserID,password}) 
-    });
-    const data = await res.json();
-    if (data.success) {
-      localStorage.setItem('susu9_token', data.token);
-      localStorage.setItem('susu9_user', JSON.stringify(data.user));
-      window.location.href = '/pages/home.html';
-    }
-    else { showErr(err, data.message||'Invalid or inactive'); btn.disabled=false; btn.textContent='STAFF LOGIN'; }
-  } catch(e) { showErr(err,'Server error. Try again.'); btn.disabled=false; btn.textContent='STAFF LOGIN'; }
-}
-
-function showErr(el,msg) { el.textContent=msg; el.style.display='block'; }
-function showOk(el,msg) { el.textContent=msg; el.style.display='block'; }
-
-document.addEventListener('keydown', (e) => {
-  if (e.key==='Enter') {
-    if (document.querySelector('.modal-bg.show')) return; // modal ke andar Enter se login trigger na ho
-    if (document.getElementById('tab-user').classList.contains('active')) doLogin();
-    else if (document.getElementById('tab-sm').classList.contains('active')) doSmLogin();
-    else doSubLogin();
+    $('#reqId').textContent = '#' + data.requestId;
+    $('#successTitle').textContent = userType === 'existing'
+      ? 'Thank you! Your subscription payment is submitted.'
+      : 'Thank you! Your request is submitted.';
+    $('#successNote').textContent = selectedPlan.PlanName + ' (' + inr(selectedPlan.Price) + ') · ' + body.fullName + ' · ' + body.mobile;
+    $('#sMobile').value = body.mobile;
+    $('#sReq').value = data.requestId;
+    showStep(4);
+    toast('Subscription request #' + data.requestId + ' submitted!');
+  } catch (err) {
+    $('#s3msg').textContent = 'Network error. Please try again.';
+    $('#s3msg').classList.add('show');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Submit for Verification';
   }
 });
 
-// ── Modals ──
-function openModal(name) {
-  document.getElementById('modal-' + name).classList.add('show');
-}
-function closeModal(name) {
-  document.getElementById('modal-' + name).classList.remove('show');
-}
-document.addEventListener('click', (e) => {
-  if (e.target.classList.contains('modal-bg')) e.target.classList.remove('show');
-});
-document.addEventListener('keyup', (e) => {
-  if (e.key === 'Escape') document.querySelectorAll('.modal-bg.show').forEach(m => m.classList.remove('show'));
+$('#subAgain').addEventListener('click', () => {
+  $('#proofForm').reset(); screenshot = null; $('#proofPreview').style.display = 'none';
+  $('#existingId').value = ''; setUserType('existing');
+  showStep(1);
 });
 
-// ── Change Password (User) ──
-async function doResetPassword() {
-  const mobile = document.getElementById('cpu-mobile').value.trim();
-  const currentPassword = document.getElementById('cpu-current').value.trim();
-  const newPassword = document.getElementById('cpu-new').value.trim();
-  const confirm = document.getElementById('cpu-confirm').value.trim();
-  const btn = document.getElementById('btn-cpu');
-  const err = document.getElementById('cpu-error');
-  const ok = document.getElementById('cpu-success');
-  err.style.display='none'; ok.style.display='none';
-  if (!mobile || !currentPassword || !newPassword) { showErr(err,'Saare fields bharna zaroori hai'); return; }
-  if (newPassword !== confirm) { showErr(err,'New password match nahi kar raha'); return; }
-  btn.disabled=true; btn.innerHTML='<span class="spinner"></span>Changing...';
-  try {
-    const res = await fetch(getApiUrl('/api/auth/reset-password'), { 
-      method:'POST', 
-      headers:{'Content-Type':'application/json'}, 
-      body:JSON.stringify({mobile,currentPassword,newPassword}) 
-    });
-    const data = await res.json();
-    btn.disabled=false; btn.textContent='CHANGE PASSWORD';
-    if (data.success) {
-      showOk(ok, data.message || 'Password change ho gaya!');
-      document.getElementById('cpu-current').value=''; document.getElementById('cpu-new').value=''; document.getElementById('cpu-confirm').value='';
-    } else showErr(err, data.message||'Kuch galat ho gaya');
-  } catch(e) { btn.disabled=false; btn.textContent='CHANGE PASSWORD'; showErr(err,'Server error. Try again.'); }
-}
+/* ================= LIVE STATUS CHECK -> GET /api/subscription/request-status ================= */
+$('#statusForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('#statusErr').classList.remove('show');
+  const mobile = $('#sMobile').value.replace(/\D/g, '');
+  const id = $('#sReq').value.replace(/\D/g, '');
+  let ok = true;
+  ok = setErr($('#sMobile'), $('#eSMobile'), !/^\d{10}$/.test(mobile)) && ok;
+  ok = setErr($('#sReq'), $('#eSReq'), !id) && ok;
+  if (!ok) return;
 
-// ── Change Password (SubUser/Staff) ──
-async function doResetSubPassword() {
-  const subUserID = document.getElementById('cps-id').value.trim();
-  const currentPassword = document.getElementById('cps-current').value.trim();
-  const newPassword = document.getElementById('cps-new').value.trim();
-  const confirm = document.getElementById('cps-confirm').value.trim();
-  const btn = document.getElementById('btn-cps');
-  const err = document.getElementById('cps-error');
-  const ok = document.getElementById('cps-success');
-  err.style.display='none'; ok.style.display='none';
-  if (!subUserID || !currentPassword || !newPassword) { showErr(err,'Saare fields bharna zaroori hai'); return; }
-  if (newPassword !== confirm) { showErr(err,'New password match nahi kar raha'); return; }
-  btn.disabled=true; btn.innerHTML='<span class="spinner"></span>Changing...';
+  const btn = $('#statusBtn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Checking…';
   try {
-    const res = await fetch(getApiUrl('/api/auth/reset-subuser-password'), { 
-      method:'POST', 
-      headers:{'Content-Type':'application/json'}, 
-      body:JSON.stringify({subUserID,currentPassword,newPassword}) 
-    });
-    const data = await res.json();
-    btn.disabled=false; btn.textContent='CHANGE PASSWORD';
-    if (data.success) {
-      showOk(ok, data.message || 'Password change ho gaya!');
-      document.getElementById('cps-current').value=''; document.getElementById('cps-new').value=''; document.getElementById('cps-confirm').value='';
-    } else showErr(err, data.message||'Kuch galat ho gaya');
-  } catch(e) { btn.disabled=false; btn.textContent='CHANGE PASSWORD'; showErr(err,'Server error. Try again.'); }
-}
+    const r = await getJSON(`/api/subscription/request-status?mobile=${mobile}&requestId=${id}`);
+    if (!r.success) {
+      $('#statusOut').classList.remove('show');
+      $('#statusErr').textContent = r.message || 'Request not found.';
+      $('#statusErr').classList.add('show');
+      return;
+    }
+    const d = r.data;
+    const isApproved = d.Status === 'Approved';
+    const isRejected = d.Status === 'Rejected';
+    const step2Cls = isApproved ? 'done' : isRejected ? 'fail' : 'now';
+    const step3Cls = isApproved ? 'done' : isRejected ? 'fail' : '';
+    $('#statusOut').innerHTML = `
+      <div class="status-head">
+        <b style="font-family:'Libre Franklin';color:var(--navy)">#${esc(d.RequestID)} · ${esc(d.PlanName || '')} · ${inr(d.Amount)}</b>
+        <span class="status-pill st-${esc(d.Status)}">${esc(d.Status)}</span>
+      </div>
+      ${d.Remarks ? `<p style="margin-top:10px;font-size:14px;color:var(--ink)"><b>Remarks:</b> ${esc(d.Remarks)}</p>` : ''}
+      <div class="timeline">
+        <div class="tl done"><span class="d">✓</span><div><b>Request received</b><small>Your payment proof has been submitted successfully.</small></div></div>
+        <div class="tl ${step2Cls}"><span class="d">${isApproved ? '✓' : isRejected ? '✕' : '2'}</span><div><b>${isApproved ? 'Payment verified' : isRejected ? 'Payment rejected' : 'Payment verification in progress'}</b><small>${isApproved ? 'Super Manager verified your payment.' : isRejected ? 'Payment could not be verified. See remarks above or contact support.' : 'Super Manager is verifying your payment proof.'}</small></div></div>
+        <div class="tl ${step3Cls}"><span class="d">${isApproved ? '✓' : '3'}</span><div><b>${isApproved ? 'Subscription activated' : 'Subscription activation'}</b><small>${isApproved ? 'Your Admin account is active — log in above with your credentials.' : 'Will be activated as soon as verification completes.'}</small></div></div>
+      </div>
+      ${isApproved ? '<div style="margin-top:16px;"><a class="btn btn-p btn-sm" href="#login">Go to Login →</a></div>' : ''}
+    `;
+    $('#statusOut').classList.add('show');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Check Status';
+  }
+});
 
-// ── New User Registration ──
-async function doRegister() {
-  const mobile = document.getElementById('nu-mobile').value.trim();
-  const password = document.getElementById('nu-password').value.trim();
-  const confirm = document.getElementById('nu-confirm').value.trim();
-  const btn = document.getElementById('btn-nu');
-  const err = document.getElementById('nu-error');
-  const ok = document.getElementById('nu-success');
-  err.style.display='none'; ok.style.display='none';
-  if (!mobile || !password) { showErr(err,'Mobile aur password required hai'); return; }
-  if (password !== confirm) { showErr(err,'Password match nahi kar raha'); return; }
-  btn.disabled=true; btn.innerHTML='<span class="spinner"></span>Creating...';
-  try {
-    const res = await fetch(getApiUrl('/api/auth/register'), { 
-      method:'POST', 
-      headers:{'Content-Type':'application/json'}, 
-      body:JSON.stringify({mobile,password}) 
-    });
-    const data = await res.json();
-    btn.disabled=false; btn.textContent='CREATE ACCOUNT';
-    if (data.success) {
-      showOk(ok, data.message || 'Account create ho gaya! Ab login karein.');
-      document.getElementById('nu-mobile').value=''; document.getElementById('nu-password').value=''; document.getElementById('nu-confirm').value='';
-    } else showErr(err, data.message||'Kuch galat ho gaya');
-  } catch(e) { btn.disabled=false; btn.textContent='CREATE ACCOUNT'; showErr(err,'Server error. Try again.'); }
-}
+/* ================= INIT ================= */
+(async function init() {
+  const [p, info] = await Promise.all([
+    getJSON('/api/subscription/plans'),
+    getJSON('/api/subscription/payment-info')
+  ]);
+  payInfo = (info && info.data) || {};
+  if (payInfo.SupportMobile) {
+    $('#footSupportPhone').innerHTML = `<a href="tel:${esc(payInfo.SupportMobile)}">Support: ${esc(payInfo.SupportMobile)}</a>`;
+  }
+  if (p && p.success) {
+    plans = p.data || [];
+    selectedPlan = plans[plans.length >= 3 ? 1 : 0] || null;
+    $('#toStep2').disabled = !selectedPlan;
+    renderPlans();
+  } else {
+    $('#pricingGrid').innerHTML = '<div class="loading-box">Could not load plans. Please refresh.</div>';
+    $('#planPickList').innerHTML = '<div class="loading-box" style="padding:18px;">Could not load plans.</div>';
+  }
+})();
+})();
 </script>
 </body>
 </html>
